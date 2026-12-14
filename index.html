@@ -413,7 +413,7 @@ details.concept[open] > summary{margin-bottom:12px}
         <span class="label">電池溫度<span class="tag demo">示範資料</span></span>
         <div class="big" id="s-temp">--</div>
         <div class="sub" id="s-temp-st"></div>
-        <div class="fnote">一般電芯適合充電的溫度：<span class="num" style="white-space:nowrap">0–45 °C</span> [15]</div>
+        <div class="fnote">一般電芯適合充電的溫度：<span class="num" style="white-space:nowrap">0–45 °C</span> [14]</div>
       </div>
     </div>
 
@@ -562,6 +562,7 @@ details.concept[open] > summary{margin-bottom:12px}
             <div class="tbl-wrap" style="margin-top:12px"><table id="a-ext"></table></div>
             <p class="small" style="color:var(--ink-2);margin-top:6px" id="a-ext-note"></p>
             <div class="tbl-wrap" style="margin-top:12px"><table id="a-compare"></table></div>
+            <p class="small" style="color:var(--ink-2);margin-top:6px" id="a-compare-note"></p>
             <div class="tbl-wrap" style="margin-top:12px"><table id="a-review"></table></div>
             <p class="small" style="color:var(--ink-2);margin-top:6px" id="a-review-note"></p>
           </details>
@@ -596,6 +597,7 @@ details.concept[open] > summary{margin-bottom:12px}
             <button class="btn" id="csv-dl">下載這份 CSV</button>
             <button class="btn primary" id="csv-run">計算 SOH</button>
           </div>
+          <p class="fnote" id="csv-dl-note" role="status" hidden></p>
           <textarea id="csv-text" spellcheck="false" placeholder="time_s,voltage_v,current_a,temperature_c&#10;-60,3.452,0,21.3&#10;0,3.639,2.003,21.4&#10;60,3.839,2.000,21.6&#10;..."></textarea>
           <div id="csv-out"></div>
         </article>
@@ -680,29 +682,29 @@ details.concept[open] > summary{margin-bottom:12px}
           <polyline class="ln" points="358,376 372,376 372,30 262,30" marker-end="url(#ar)"/>
           <text class="sm" x="366" y="130" text-anchor="end">裝進新車</text>
         </svg>
-        <figcaption>AI 判斷健康度後分成三條路：還能用就繼續上路；退化到一般電動車退役範圍的電池先轉作儲能，用完再回收；健康度過低的直接拆解成電池級材料，做成新電池。80% 門檻參考 DOE [5]，60% 為本專題自訂；回收少排 58–81% 是單一回收廠的研究結果 [8]。</figcaption>
+        <figcaption>AI 判斷健康度後分成三條路：還能用就繼續上路；退化到一般電動車退役範圍的電池先轉作儲能，用完再回收；健康度過低的直接拆解成電池級材料，做成新電池。80% 門檻參考 DOE [5]，60% 為本專題自訂；回收少排 58–81% 是單一回收廠的研究結果 [7]。</figcaption>
       </figure>
     </article>
 
     <article class="card">
       <h2>轉作儲能前，還要檢查什麼？</h2>
-      <p class="small" style="color:var(--ink-2)">AI 健康度是第一道篩選。電池真的要轉作儲能，還要由檢測站逐一評估、分選分級。國際上，UL 會依 UL 1974《Evaluation for Repurposing or Remanufacturing Batteries》稽核並認證電池再利用廠，包括評估電芯、模組與電池包的分選與分級流程 [12]。</p>
+      <p class="small" style="color:var(--ink-2)">AI 健康度是第一道篩選。電池真的要轉作儲能，還要由檢測站逐一評估、分選分級。國際上，UL 會依 UL 1974《Evaluation for Repurposing or Remanufacturing Batteries》稽核並認證電池再利用廠，包括評估電芯、模組與電池包的分選與分級流程 [11]。</p>
       <div class="checks" id="r-check"></div>
     </article>
 
     <article class="card">
       <h2>回收和減碳有什麼關係？</h2>
       <div class="facts">
-        <div class="fact"><b class="num">61–106</b><p>製造電池時，每 1 kWh 容量約排放 61–106 公斤 CO₂e。做新電池本身就很耗碳。</p><span class="src">IVL 瑞典環境研究院，2019 [7]</span></div>
+        <div class="fact"><b class="num">61–106</b><p>製造電池時，每 1 kWh 容量約排放 61–106 公斤 CO₂e。做新電池本身就很耗碳。</p><span class="src">IVL 瑞典環境研究院，2019 [6]</span></div>
         <div class="fact"><b class="num">≈ 80%</b><p>電動車電池在車上「退休」時，可能還有約 80% 的可用容量，在其他用途中最多還能再用約 10 年。拿去做儲能，就可以少做一顆新的儲能電池。</p><span class="src">美國能源部 AFDC [5]</span></div>
-        <div class="fact"><b class="num">58–81%</b><p>用回收料生產電池級材料，溫室氣體排放比開採、精煉新礦少 58–81%。數據主要來自單一回收業者（美國內華達州的 Redwood Materials），史丹佛大學的報導也說明這不代表整個新興電池回收產業的表現；而且用電來源不同，回收的溫室氣體排放最多可差到五倍。</p><span class="src">Machala et al., Nature Communications 2025 [8]；Stanford Report 2025 [17]</span></div>
+        <div class="fact"><b class="num">58–81%</b><p>用回收料生產電池級材料，溫室氣體排放比開採、精煉新礦少 58–81%。數據主要來自單一回收業者（美國內華達州的 Redwood Materials），史丹佛大學的報導也說明這不代表整個新興電池回收產業的表現；而且用電來源不同，回收的溫室氣體排放最多可差到五倍。</p><span class="src">Machala et al., Nature Communications 2025 [7]；Stanford Report 2025 [16]</span></div>
       </div>
       <div class="prose">
         <p>延長使用（梯次利用）把一顆電池的製造碳排分攤到更多年，回收則讓下一顆電池的原料不必再從礦場開採。兩者都要先知道每顆電池的健康度：還能用的不該提早報廢，不能用的也不該拖著不處理。AI 健康診斷就是這個分流的第一步。</p>
       </div>
       <h3 id="r-mine-h">這顆示範電池的三條路</h3>
       <div class="co2" id="r-mine"></div>
-      <p class="fnote">梯次利用的減碳量是上限估計：沒有扣除檢測、整修和運輸的排放，並假設被取代的儲能電池，製造排放和車用電池相近（61–106 kg CO₂e/kWh [7]）。回收的 58–81% 只適用於「材料生產」這一段，而且是單一回收廠的數據 [8][17]，不能直接乘上整顆電池的製造排放，所以不換算成噸數。</p>
+      <p class="fnote">梯次利用的減碳量是上限估計：沒有扣除檢測、整修和運輸的排放，並假設被取代的儲能電池，製造排放和車用電池相近（61–106 kg CO₂e/kWh [6]）。回收的 58–81% 只適用於「材料生產」這一段，而且是單一回收廠的數據 [7][16]，不能直接乘上整顆電池的製造排放，所以不換算成噸數。</p>
       <div class="calc">
         <label class="label" for="r-kwh">試算：電池容量 <span class="num" id="r-kwh-v">60</span> kWh</label>
         <input type="range" id="r-kwh" min="20" max="100" step="5" value="60" style="accent-color:var(--accent)" aria-label="試算的電池容量（kWh）">
@@ -714,9 +716,9 @@ details.concept[open] > summary{margin-bottom:12px}
     <article class="card">
       <h2>台灣現況</h2>
       <ul class="plain">
-        <li>環境部 2024 年 11 月公告：單只重量 1 公斤以上的二次鋰電池，自 2025 年 7 月 1 日起納入公告應回收的「乾電池」範圍；1 公斤以下的本來就已列管，所以從這天起二次鋰電池全部納入回收體系 [11]。</li>
-        <li>環境部估計 2030–2035 年退役潮來臨時，將有超過 3 萬公噸的車用鋰電池進入回收體系 [9]。</li>
-        <li>國內現有處理能力約每年 1 萬公噸，政府規劃 2027 年提升到 2.4 萬公噸 [10]。</li>
+        <li>環境部 2024 年 11 月公告：單只重量 1 公斤以上的二次鋰電池，自 2025 年 7 月 1 日起納入公告應回收的「乾電池」範圍；1 公斤以下的本來就已列管，所以從這天起二次鋰電池全部納入回收體系 [10]。</li>
+        <li>環境部估計 2030–2035 年退役潮來臨時，將有超過 3 萬公噸的車用鋰電池進入回收體系 [8]。</li>
+        <li>國內現有處理能力約每年 1 萬公噸，政府規劃 2027 年提升到 2.4 萬公噸 [9]。</li>
         <li>專門的電動車電池檢測、梯次利用與回收據點仍在發展中。</li>
       </ul>
     </article>
@@ -772,11 +774,11 @@ details.concept[open] > summary{margin-bottom:12px}
       </details>
       <details class="faq">
         <summary>80% 和 60% 的門檻依據是什麼？</summary>
-        <p>80% 參考美國能源部：電動車電池在車上退休時，可能還有約 80% 的可用容量，適合轉作儲能 [5]。60% 是本專題自訂的示範分界，沒有統一的國際標準。實際上能不能梯次利用，要看檢測站的評估結果（健康度、使用歷史、模組與電芯的狀況）和儲能用途的需求 [12][13]。</p>
+        <p>80% 參考美國能源部：電動車電池在車上退休時，可能還有約 80% 的可用容量，適合轉作儲能 [5]。60% 是本專題自訂的示範分界，沒有統一的國際標準。實際上能不能梯次利用，要看檢測站的評估結果（健康度、使用歷史、模組與電芯的狀況）和儲能用途的需求 [11][12]。</p>
       </details>
       <details class="faq">
         <summary>實車要怎麼取得這些資料？</summary>
-        <p>需要電池管理系統（BMS）在一次完整的「定電流 → 定電壓」充電中，每 1–2 分鐘記錄一筆電芯電壓、電流和溫度，再加上循環次數與內阻。目前車主多半無法直接下載這些原始資料；歐盟電池法規已要求電動車電池的 BMS 存有判斷健康度與預期壽命所需的參數，並讓合法購買電池的人（包括獨立業者）以唯讀方式取得，用來評估剩餘價值、協助再使用或轉作他用（第 14 條）[14]。進階模式的「用你的充電紀錄試試看」就是模擬這個流程。</p>
+        <p>需要電池管理系統（BMS）在一次完整的「定電流 → 定電壓」充電中，每 1–2 分鐘記錄一筆電芯電壓、電流和溫度，再加上循環次數與內阻。目前車主多半無法直接下載這些原始資料；歐盟電池法規已要求電動車電池的 BMS 存有判斷健康度與預期壽命所需的參數，並讓合法購買電池的人（包括獨立業者）以唯讀方式取得，用來評估剩餘價值、協助再使用或轉作他用（第 14 條）[13]。進階模式的「用你的充電紀錄試試看」就是模擬這個流程。</p>
       </details>
     </div>
   </section>
@@ -789,7 +791,6 @@ details.concept[open] > summary{margin-bottom:12px}
       <li>Geotab, “New Geotab data shows EV battery health remains strong as fast charging use increases”, 2026-01-13. <a href="https://www.geotab.com/press-release/ev-battery-health-degradation-fast-charging-study/" target="_blank" rel="noopener">geotab.com</a></li>
       <li>P. Keil et al., “Calendar Aging of Lithium-Ion Batteries: I. Impact of the Graphite Anode on Capacity Fade”, J. Electrochem. Soc. 163(9) A1872, 2016. <a href="https://doi.org/10.1149/2.0411609jes" target="_blank" rel="noopener">doi:10.1149/2.0411609jes</a></li>
       <li>U.S. DOE Alternative Fuels Data Center, “Battery Second Life: Frequently Asked Questions”, 2020-02. <a href="https://afdc.energy.gov/files/u/publication/battery_second_life_faq.pdf" target="_blank" rel="noopener">afdc.energy.gov</a></li>
-      <li>NREL, Battery Second Use for Plug-In Electric Vehicles Analysis. <a href="https://www.nrel.gov/transportation/battery-second-use-analysis.html" target="_blank" rel="noopener">nrel.gov</a></li>
       <li>E. Emilsson, L. Dahllöf, “Lithium-Ion Vehicle Battery Production”, IVL Swedish Environmental Research Institute, 2019.</li>
       <li>M. Machala, X. Chen et al., “Life cycle comparison of industrial-scale lithium-ion battery recycling and mining supply chains”, Nature Communications 16, 2025. <a href="https://doi.org/10.1038/s41467-025-56063-x" target="_blank" rel="noopener">doi:10.1038/s41467-025-56063-x</a></li>
       <li>公視新聞，〈車用鋰電池退役潮將至 估3萬公噸湧入回收體系〉，2026-04-24。<a href="https://news.pts.org.tw/article/805323" target="_blank" rel="noopener">news.pts.org.tw/article/805323</a></li>
@@ -814,6 +815,16 @@ const $ = (id) => document.getElementById(id);
 const fmt = (x, d = 1) => (Number.isFinite(x) ? x.toFixed(d) : "—");
 /* signed difference with one decimal; one that rounds to 0.0 gets no sign (not "-0.0" or "+0.0") */
 const fmtSigned = (d, minus = "−") => { const a = fmt(Math.abs(d)); return a === "0.0" ? a : `${d > 0 ? "+" : minus}${a}`; };
+/* an SOH or interval bound as shown, d decimals. A value just below a grade threshold that rounding would carry onto
+   it is cut instead (79.6 -> "79", not "80" beside grade C; 79.96 -> "79.9"), so a number on screen never contradicts
+   the grade or the near-threshold note, which both use the unrounded value */
+const GRADE_T = [60, 80, 90];
+const fmtSoh = (x, d = 1) => {
+  const s = fmt(x, d), t = GRADE_T.find((g) => x < g && +s >= g);
+  return t === undefined ? s : fmt(Math.min(Math.floor(x * 10 ** d), t * 10 ** d - 1) / 10 ** d, d);
+};
+/* Spearman correlation of a feature with SOH (model/metrics.json), with a real minus sign */
+const rhoText = (k) => { const r = MET.spearman_with_soh[k]; return `${r < 0 ? "−" : "+"}${Math.abs(r).toFixed(2)}`; };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 /* ---------------- feature definitions (same rules as scripts/01_extract_features.py) ---------------- */
@@ -822,7 +833,7 @@ const FEAT = {
     how: "BMS 的循環計數器直接回報；車上沒有的話，App 用「累積放電量 ÷ 新電池容量」算出（等效滿充放次數），例如累積放電 9,000 kWh ÷ 60 kWh = 150 次。本資料把實驗中每次放電的安培小時累加，再除以這顆電池第一次量到的容量。" },
   dcir10_mohm: { zh: "10 秒直流內阻（滿電）", unit: "mΩ", dec: 1, src: "part",
     note: "內阻數值和量測方式（電流大小、量測時間點、接線）有關，電芯之間也有差異（這份資料的新電池約 90–195 mΩ）；看同一顆電池前後的變化最可靠。",
-    how: "充飽電後第一次起步（或 BMS 主動施加負載）時，「負載開始後第 10 秒的電壓降 ÷ 電流」。比瞬間的歐姆內阻多包含極化電阻，跟老化的關係最明顯（相關係數 −0.86）。部分車款 BMS 會直接回報；本資料用每次參考測試後、電池充飽時的第一個 1 A 放電脈衝計算。" },
+    how: `充飽電後第一次起步（或 BMS 主動施加負載）時，「負載開始後第 10 秒的電壓降 ÷ 電流」。比瞬間的歐姆內阻多包含極化電阻，在兩種內阻中跟老化的關係較明顯（和 SOH 的等級相關係數 ${rhoText("dcir10_mohm")}，歐姆內阻是 ${rhoText("dcir_mohm")}）。部分車款 BMS 會直接回報；本資料用每次參考測試後、電池充飽時的第一個 1 A 放電脈衝計算。` },
   total_time_min: { zh: "充電總時間", unit: "分", dec: 1, src: "direct",
     how: "充電 App 直接顯示：從開始充電到電流降到設定值 5%（充滿）所花的時間。" },
   temp_start_c: { zh: "充電起始電池溫度", unit: "°C", dec: 1, src: "direct",
@@ -831,7 +842,7 @@ const FEAT = {
     how: "BMS 溫度感測器在恆流充電階段的最高讀值。" },
   dcir_mohm: { zh: "歐姆內阻（充電瞬間）", unit: "mΩ", dec: 1, src: "part",
     note: "內阻數值和量測方式（電流大小、量測時間點、接線）有關，只適合和同一套量測方式的數值比較。",
-    how: "部分車款 BMS 會直接回報內阻；若沒有，App 用充電啟動瞬間的電壓變化量 ÷ 電流變化量算出（靜置電壓 → 第一筆充電電壓）。量測時的電量高低會影響數值，所以在這份資料裡跟老化的關係不明顯，模型幾乎不靠它。" },
+    how: `部分車款 BMS 會直接回報內阻；若沒有，App 用充電啟動瞬間的電壓變化量 ÷ 電流變化量算出（靜置電壓 → 第一筆充電電壓）。量測時的電量高低會影響數值，所以在這份資料裡跟老化的關係比 10 秒內阻弱（等級相關係數 ${rhoText("dcir_mohm")}，10 秒內阻是 ${rhoText("dcir10_mohm")}），模型幾乎不靠它。` },
   cc_charge_ratio: { zh: "恆流充電時間佔比", unit: "", dec: 3, src: "calc",
     how: "從充電紀錄的電流曲線找出「電流維持在設定值 95% 以上的時間 ÷ 電流降到設定值 5% 為止的總充電時間」。" },
   v41_to_cv_min: { zh: "等壓升充電時間", unit: "分", dec: 1, src: "calc",
@@ -999,7 +1010,7 @@ function nearInfo(p, q) {
    the interval only, without this note (removed 2026-12-10 at the members' request). */
 function nearText(n, mode) {
   const gs = n.gs.length > 2 ? `${n.gs.slice(0, -1).join("、")} 或 ${n.gs[n.gs.length - 1]}` : n.gs.join(" 或 ");   // "A、B 或 C"
-  const base = `約 90% 區間 ${fmt(n.lo)}–${fmt(n.hi)}% 跨過 ${n.ts.map((t) => `${t}%`).join("、")} 的等級門檻，實際等級可能是 ${gs}。`;
+  const base = `約 90% 區間 ${fmtSoh(n.lo)}–${fmtSoh(n.hi)}% 跨過 ${n.ts.map((t) => `${t}%`).join("、")} 的等級門檻，實際等級可能是 ${gs}。`;
   if (mode === "owner") return `接近等級門檻：${base}${n.ts.some((t) => t !== 90)
     ? "這會影響後續處理（繼續使用、轉作儲能或回收），建議到原廠或電池檢測站複檢確認。"
     : "A、B 兩級都建議繼續使用，不需要特別處理。"}`;
@@ -1142,17 +1153,17 @@ function trendChart(wrap, items, lastAdjusted) {
   const line = pts.map((p) => p.join(",")).join(" ");
   const area = `${pts[0][0]},${H - B} ${line} ${pts[n - 1][0]},${H - B}`;
   const last = pts[n - 1];
-  const svg = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="健康度趨勢：最近一次 AI 估計 ${fmt(items[n - 1].pred)}%">
+  const svg = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="健康度趨勢：最近一次 AI 估計 ${fmtSoh(items[n - 1].pred)}%">
     ${g}<line class="axis" x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}"/>
     <polygon class="a1" points="${area}"/><polyline class="s1" points="${line}"/>
     <line class="xh" id="xh" x1="0" x2="0" y1="${T}" y2="${H - B}" visibility="hidden"/>
     <circle cx="${last[0]}" cy="${last[1]}" r="5" class="${lastAdjusted ? "adj" : "f1 ring"}"/>
-    <text class="t-ink" x="${last[0] + 8}" y="${last[1] + 4}">${fmt(items[n - 1].pred, 0)}%</text>
+    <text class="t-ink" x="${last[0] + 8}" y="${last[1] + 4}">${fmtSoh(items[n - 1].pred, 0)}%</text>
     <text x="${L}" y="${H - 8}">第 1 次</text><text x="${W - R}" y="${H - 8}" text-anchor="end">第 ${n} 次診斷</text></svg>`;
   wrap.innerHTML = svg;
   const xh = wrap.querySelector("#xh");
   hover(wrap, W, items.map((d, k) => ({ x: xs(k), y: ys(d.pred),
-    html: `第 ${k + 1} 次診斷充電<br>AI 估計 <span class="num">${fmt(d.pred)}%</span>${k === n - 1 && lastAdjusted ? "（調整後）" : ""}` })), "x",
+    html: `第 ${k + 1} 次診斷充電<br>AI 估計 <span class="num">${fmtSoh(d.pred)}%</span>${k === n - 1 && lastAdjusted ? "（調整後）" : ""}` })), "x",
     (p) => { if (!p) { xh.setAttribute("visibility", "hidden"); return; } xh.setAttribute("x1", p.x); xh.setAttribute("x2", p.x); xh.setAttribute("visibility", "visible"); });
 }
 
@@ -1246,8 +1257,8 @@ function renderChips() {
   $("carline").textContent = `示範車輛 · 60 kWh 中型休旅 · ${ageText(profile().years)}`;
 }
 function rangeKm(soh, soc) { return (soc / 100) * PACK_KWH * (soh / 100) / CONS * 100; }
-/* battery temperature status: common 18650 cell specification, charge 0-45 °C and discharge -10-60 °C [15];
-   charging below 0 °C can plate metallic lithium on the anode, a permanent damage [16] */
+/* battery temperature status: common 18650 cell specification, charge 0-45 °C and discharge -10-60 °C [14];
+   charging below 0 °C can plate metallic lithium on the anode, a permanent damage [15] */
 function tempStatus(t) {
   return t > 60 ? ["critical", "過熱：超過電芯放電溫度上限 60 °C，請停車降溫並送檢"]
     : t > 45 ? ["serious", "偏高：超過充電溫度上限 45 °C，先降溫再充電"]
@@ -1258,16 +1269,16 @@ function tempStatus(t) {
 function renderSimple() {
   const sc = profile(), cur = current(), soh = cur.pred, g = gradeOf(soh), efc = cur.f.cycle_efc;
   const q = intervalFor(cur.s.ex.marks, hwFor(soh, false)), near = nearInfo(soh, q);
-  $("s-soh").innerHTML = `${fmt(soh, 0)}<span class="pct">%</span>`;
-  $("s-soh-sub").innerHTML = `AI 估計，約 90% 預測區間 <span style="white-space:nowrap">${fmt(soh - q)}–${fmt(Math.min(100, soh + q))}%</span>`;
+  $("s-soh").innerHTML = `${fmtSoh(soh, 0)}<span class="pct">%</span>`;
+  $("s-soh-sub").innerHTML = `AI 估計，約 90% 預測區間 <span style="white-space:nowrap">${fmtSoh(soh - q)}–${fmtSoh(Math.min(100, soh + q))}%</span>`;
   // s-int-note (static): the interval holds for lab charging only; the numbers (unseen usage, simulated EV) are in the advanced view
   $("s-grade").innerHTML = pill(g);
   $("s-verdict").textContent = GRADES[g].verdict;
   $("s-near").hidden = !near;
   if (near) $("s-near").textContent = nearText(near, "owner");
   const pos = (v) => ((Math.max(40, Math.min(100, v)) - 40) / 60) * 100;
-  $("s-hbar").innerHTML = `<div class="hbar" role="img" aria-label="健康度 ${fmt(soh, 0)}%，位於 ${g} 等級">
-    <div class="hbar-marker" style="left:${pos(soh)}%"><span>${fmt(soh, 0)}</span><i></i></div>
+  $("s-hbar").innerHTML = `<div class="hbar" role="img" aria-label="健康度 ${fmtSoh(soh, 0)}%，位於 ${g} 等級">
+    <div class="hbar-marker" style="left:${pos(soh)}%"><span>${fmtSoh(soh, 0)}</span><i></i></div>
     <div class="hbar-track"><span style="flex:20;background:var(--critical)"></span><span style="flex:20;background:var(--serious)"></span><span style="flex:10;background:var(--warn)"></span><span style="flex:10;background:var(--good)"></span></div>
     <div class="hbar-scale"><span style="width:33.3%">D 回收 &lt;60</span><span style="width:33.3%">C 梯次 60–80</span><span style="width:16.7%">B 80–90</span><span style="width:16.7%;text-align:right">A ≥90</span></div></div>`;
   const hist = SESS.slice(0, state.idx + 1).map((s) => ({ pred: s.pred }));
@@ -1309,24 +1320,24 @@ function renderSimple() {
   const s0 = SESS[0], sN = SESS[SESS.length - 1];
   const days = Math.round((Date.parse(sN.date.slice(0, 10)) - Date.parse(s0.date.slice(0, 10))) / 864e5);
   $("s-lab").hidden = !!state.adj;
-  $("s-lab").innerHTML = `<b>示範資料提醒</b>：這顆電池在實驗室裡加速老化，約 ${days} 天就從 100% 降到約 ${Math.round(sN.soh_true)}%；車齡和里程是為了示範換算的。實際電動車老化慢得多，平均每年約衰退 2.3% [3]：${sc.years < 1 ? "未滿 1 年" : `車齡 ${sc.years} 年`}約 ${fmt(exp, 0)}%，這裡顯示 ${fmt(soh, 0)}%。`;
+  $("s-lab").innerHTML = `<b>示範資料提醒</b>：這顆電池在實驗室裡加速老化，約 ${days} 天就從 100% 降到約 ${Math.round(sN.soh_true)}%；車齡和里程是為了示範換算的。實際電動車老化慢得多，平均每年約衰退 2.3% [3]：${sc.years < 1 ? "未滿 1 年" : `車齡 ${sc.years} 年`}約 ${fmt(exp, 0)}%，這裡顯示 ${fmtSoh(soh, 0)}%。`;
   $("s-route").innerHTML = [["繼續使用", "SOH ≥ 80%", "AB"], ["梯次利用", "60–80% 轉儲能", "C"], ["材料回收", "SOH < 60%", "D"]]
     .map(([t, d, m]) => `<div class="${m.includes(g) ? "on" : ""}"><b>${t}</b>${d}${m.includes(g) ? "<span>← 你的電池</span>" : ""}</div>`).join("");
   $("s-route-co2").textContent = co2Line(g, soh, true);
 }
-/* manufacturing footprint 61-106 kg CO2e per kWh (IVL 2019, ref [7]) */
+/* manufacturing footprint 61-106 kg CO2e per kWh (IVL 2019, ref [6]) */
 const co2t = (kwh) => `${(kwh * 0.061).toFixed(1)}–${(kwh * 0.106).toFixed(1)}`;
 function co2Line(g, soh, short) {
   const left = PACK_KWH * soh / 100;
-  if (g === "A" || g === "B") return `繼續使用最減碳：製造一顆 ${PACK_KWH} kWh 新電池約排放 ${co2t(PACK_KWH)} 噸 CO₂e [7]，電池用得越久，這些排放就分攤到越多年、越多公里，也延後製造新電池。`;
-  if (g === "C") return `約剩 ${fmt(left, 0)} kWh 可用容量（${PACK_KWH} kWh × ${fmt(soh, 0)}%）。轉作儲能、取代一顆新製造的儲能電池，最多可少排約 ${co2t(left)} 噸 CO₂e [7]${short ? "（上限估計）" : ""}。`;
-  return `用回收料生產電池級材料，溫室氣體排放比開採、精煉新礦少 58–81% [8]${short ? "（材料生產階段；單一回收廠的研究）" : "；這是單一回收廠（美國 Redwood Materials）的數據，用電來源不同，排放最多可差到五倍 [8]"}。`;
+  if (g === "A" || g === "B") return `繼續使用最減碳：製造一顆 ${PACK_KWH} kWh 新電池約排放 ${co2t(PACK_KWH)} 噸 CO₂e [6]，電池用得越久，這些排放就分攤到越多年、越多公里，也延後製造新電池。`;
+  if (g === "C") return `約剩 ${fmt(left, 0)} kWh 可用容量（${PACK_KWH} kWh × ${fmtSoh(soh, 0)}%）。轉作儲能、取代一顆新製造的儲能電池，最多可少排約 ${co2t(left)} 噸 CO₂e [6]${short ? "（上限估計）" : ""}。`;
+  return `用回收料生產電池級材料，溫室氣體排放比開採、精煉新礦少 58–81% [7]${short ? "（材料生產階段；單一回收廠的研究）" : "；這是單一回收廠（美國 Redwood Materials）的數據，用電來源不同，排放最多可差到五倍 [7]"}。`;
 }
 function normCdf(z) { const t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2);
   const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; }
 function recs(sc, soh, g) {
   const out = [];
-  if (g === "D") out.push({ lv: "critical", ic: "!", t: "建議送交電池回收", d: `AI 估計健康度約 ${fmt(soh, 0)}%，低於本系統 60% 的回收門檻。到「回收減碳」看回收流程。`, src: "本專題門檻" });
+  if (g === "D") out.push({ lv: "critical", ic: "!", t: "建議送交電池回收", d: `AI 估計健康度約 ${fmtSoh(soh, 0)}%，低於本系統 60% 的回收門檻。到「回收減碳」看回收流程。`, src: "本專題門檻" });
   // the 20-hour and 30 % triggers below are this project's own; the study only says habitual, prolonged high charge and heavy fast charging age batteries faster
   else if (g === "C") out.push({ lv: "serious", ic: "!", t: "預約電池檢測，評估轉作儲能", d: "健康度已低於 80%，續航明顯縮短。這個狀態的電池仍很適合做儲能（梯次利用）。", src: "DOE AFDC [5]" });
   // charging-habit care only while the battery stays in the car: not once it is recommended for recycling (grade D)
@@ -1334,9 +1345,9 @@ function recs(sc, soh, g) {
   if (!retire && sc.limit >= 95 && sc.hsoc >= 20) out.push({ lv: "warn", ic: "80", t: "日常充到 80–90% 就好", d: `你平均充到 ${sc.limit}%，本月有 ${sc.hsoc} 小時停在高電量。長時間停在接近滿電會加速老化，長途前一晚再充滿即可。`, src: "Geotab 2026 [3]、Keil 2016 [4]；20 小時門檻為本專題自訂" });
   if (!retire && sc.fast >= 0.3) out.push({ lv: "warn", ic: "DC", t: "不趕時間時改用慢充", d: `快充佔你充電次數的 ${Math.round(sc.fast * 100)}%。實車研究發現，大量使用 100 kW 以上快充的車，電池每年衰退最高約 3.0%；主要用慢充或低功率充電的約 1.5%。`, src: "Geotab 2026 [3]；30% 門檻為本專題自訂" });
   // temperature is about safe charging, so it stays for every grade
-  if (sc.temp > 45) out.push({ lv: "warn", ic: "°C", t: "先降溫再充電", d: `電池目前 ${sc.temp}°C，超過一般電芯適合充電的上限 45 °C。夏天盡量停陰涼處，剛跑完高速先別快充；炎熱地區的車輛每年多衰退約 0.4%。`, src: "Samsung SDI 電芯規格 [15]、Geotab 2026 [3]" });
-  else if (sc.temp >= 40) out.push({ lv: "warn", ic: "°C", t: "避免在高溫處停車與充電", d: `電池目前 ${sc.temp}°C，接近一般電芯適合充電的上限 45 °C。炎熱地區的車輛每年多衰退約 0.4%，夏天盡量停陰涼處，剛跑完高速先別快充。`, src: "Samsung SDI 電芯規格 [15]、Geotab 2026 [3]" });
-  if (sc.temp < 0) out.push({ lv: "warn", ic: "°C", t: "低溫時先預熱再充電", d: "一般電芯適合充電的溫度是 0–45 °C；低於 0 °C 充電，負極可能析出金屬鋰，造成永久損傷。", src: "Samsung SDI 電芯規格 [15]、Battery University [16]" });
+  if (sc.temp > 45) out.push({ lv: "warn", ic: "°C", t: "先降溫再充電", d: `電池目前 ${sc.temp}°C，超過一般電芯適合充電的上限 45 °C。夏天盡量停陰涼處，剛跑完高速先別快充；炎熱地區的車輛每年多衰退約 0.4%。`, src: "Samsung SDI 電芯規格 [14]、Geotab 2026 [3]" });
+  else if (sc.temp >= 40) out.push({ lv: "warn", ic: "°C", t: "避免在高溫處停車與充電", d: `電池目前 ${sc.temp}°C，接近一般電芯適合充電的上限 45 °C。炎熱地區的車輛每年多衰退約 0.4%，夏天盡量停陰涼處，剛跑完高速先別快充。`, src: "Samsung SDI 電芯規格 [14]、Geotab 2026 [3]" });
+  if (sc.temp < 0) out.push({ lv: "warn", ic: "°C", t: "低溫時先預熱再充電", d: "一般電芯適合充電的溫度是 0–45 °C；低於 0 °C 充電，負極可能析出金屬鋰，造成永久損傷。", src: "Samsung SDI 電芯規格 [14]、Battery University [15]" });
   if (!retire && !out.some((r) => r.lv === "warn")) out.push({ lv: "good", ic: "✓", t: "充電習慣很好，繼續保持", d: "多用慢充、日常不充滿，是讓電池用得久最簡單的方法。", src: "Geotab 2026 [3]" });
   return out;
 }
@@ -1415,14 +1426,15 @@ function featureWarnings(f, iSet) {
 }
 function renderAIResult() {
   const cur = current(), s = cur.s, g = gradeOf(cur.pred), q = intervalFor(s.ex.marks, hwFor(cur.pred, false));
-  const int = `${fmt(cur.pred - q)}–${fmt(Math.min(100, cur.pred + q))}%`;
+  const int = `${fmtSoh(cur.pred - q)}–${fmtSoh(Math.min(100, cur.pred + q))}%`;
   $("a-sess-date").textContent = `RW18 第 ${s.idx + 1} 次 · ${s.date}`;
-  $("a-soh").innerHTML = `${fmt(cur.pred)}<span class="pct">%</span>`;
+  $("a-soh").innerHTML = `${fmtSoh(cur.pred)}<span class="pct">%</span>`;
   $("a-grade").innerHTML = pill(g);
   $("a-int").textContent = int;
   $("a-true").textContent = cur.adjusted ? "—" : `${fmt(s.soh_true)}%`;
-  const e = cur.pred - s.soh_true;
-  $("a-err").textContent = cur.adjusted ? "—" : fmtSigned(e, "-");
+  // the error is the difference of the two numbers as shown (84.9 − 84.2 = +0.7), so it checks out on screen; the
+  // unrounded difference can round to a different last digit (84.943 − 84.192 = 0.751 -> +0.8)
+  $("a-err").textContent = cur.adjusted ? "—" : fmtSigned(+fmtSoh(cur.pred) - +fmt(s.soh_true), "-");
   $("a-adjbar").hidden = !cur.adjusted;
   $("a-curve-note").hidden = !cur.adjusted;
   const hl = document.getElementById("sc-hl"); if (hl) hl.style.display = cur.adjusted ? "none" : "";
@@ -1434,7 +1446,7 @@ function renderAIResult() {
   const pull = (d) => `${d < 0 ? "拉低" : "拉高"} ${fmt(Math.abs(d))} 點`;
   const r0 = rows[0];
   // the worked example adds the rounded numbers as shown, so the sum checks out on screen
-  const p1 = +fmt(cur.pred), d1 = r0 ? +fmt(Math.abs(r0.d)) : 0, alt = r0 && r0.d < 0 ? p1 + d1 : p1 - d1;
+  const p1 = +fmtSoh(cur.pred), d1 = r0 ? +fmt(Math.abs(r0.d)) : 0, alt = r0 && r0.d < 0 ? p1 + d1 : p1 - d1;
   $("a-attr-note").textContent = r0
     ? `和新電池相比，下面是影響這次結果最多的 ${rows.length} 項。以第一項為例：其他都不變，只把「${FEAT[r0.k].zh}」換回新電池的 ${withUnit(r0.k, r0.ref.v)}，AI 的估計會從 ${fmt(p1)}% 變成 ${fmt(alt)}%，所以寫「${pull(r0.d)}」（點＝健康度的百分點）。每一項是分開試算的，加起來不會剛好等於和新電池的差距；這是 AI 從資料學到的關係，不一定是因果。各項的意思見下方「電池核心特徵」。`
     : state.idx === 0 && !cur.adjusted ? "這次就是新電池（第 1 次診斷），是其他次比較的基準。"
@@ -1447,7 +1459,7 @@ function renderAIResult() {
   $("a-attr-cyc").hidden = !cyc;
   $("a-attr-cyc").textContent = cyc ? `循環次數的影響來自實驗室加速老化的資料，實車同樣的循環次數通常更健康（見「使用限制」）。不用循環次數、只看充電曲線和內阻的備用模型，這次估計 ${fmt(predictWith(MC, cur.f))}%${simC && simM
     ? `；但它在模擬的電動車充電資料上誤差更大（平均 ${fmt(simC.MAE, 1)} 對主模型 ${fmt(simM.MAE, 1)}），所以網頁仍以主模型為準` : ""}。` : "";
-  $("a-sticky-in").innerHTML = `<span>AI 預測 SOH</span><b class="num">${fmt(cur.pred)}%</b>${pill(g)}<span>約 90% 區間 ${int}</span><span>RW18 第 ${s.idx + 1} 次${cur.adjusted ? " · 已手動調整" : ""}</span>`;
+  $("a-sticky-in").innerHTML = `<span>AI 預測 SOH</span><b class="num">${fmtSoh(cur.pred)}%</b>${pill(g)}<span>約 90% 區間 ${int}</span><span>RW18 第 ${s.idx + 1} 次${cur.adjusted ? " · 已手動調整" : ""}</span>`;
   renderRange();
 }
 /* reference = the new battery: the first diagnostic charge that has the value (the temperature sensor gave no valid
@@ -1476,7 +1488,7 @@ function renderRange() {
   $("a-soc").value = soc; $("a-soc-v").textContent = `${soc}%`; $("a-soc").setAttribute("aria-valuetext", `${soc}%`);
   $("a-range").textContent = Math.round(km);
   // each factor stays on one line, so a narrow card breaks the formula between factors, never inside "210 km"
-  $("a-range-calc").innerHTML = [`${PACK_KWH} kWh`, `× 健康度 ${fmt(soh, 1)}%`, `× 電量 ${soc}%`, `÷ 每百公里耗電 ${CONS} kWh（示範假設）`, `≈ ${Math.round(km)} km`]
+  $("a-range-calc").innerHTML = [`${PACK_KWH} kWh`, `× 健康度 ${fmtSoh(soh, 1)}%`, `× 電量 ${soc}%`, `÷ 每百公里耗電 ${CONS} kWh（示範假設）`, `≈ ${Math.round(km)} km`]
     .map((s) => `<span style="white-space:nowrap">${s}</span>`).join(" ");
   $("a-range-new").textContent = soc > 0 ? `同樣電量的新電池可跑約 ${Math.round(kmNew)} km，老化讓續航少了約 ${Math.round(kmNew - km)} km（${fmt(100 - soh, 0)}%）。` : "電量 0% 時無法行駛。";
 }
@@ -1541,7 +1553,7 @@ function renderAdvancedStatic() {
   $("a-tests").innerHTML = SHOWN.filter((n) => byName[n]).map((n) => testRow(byName[n])).join("") + simRow + extRow;
   const rest = D.tests.filter((t) => !SHOWN.includes(t.name));
   $("a-tests-more").innerHTML = rest.map(testRow).join("");
-  $("a-tests-more-sum").textContent = `其他 ${rest.length} 項穩健性測試（只看循環次數、感測器故障與雜訊、記錄間隔、充電器提早停止）`;
+  $("a-tests-more-sum").textContent = `其他 ${rest.length} 項穩健性測試（只看循環次數、循環次數讀值偏差、感測器故障與雜訊、記錄間隔、充電器提早停止）`;
   const cm = mm.grade_confusion, mx = Math.max(...cm.matrix.flat());
   $("a-cm").innerHTML = `<caption class="small muted" style="caption-side:top;text-align:left;padding-bottom:6px">列＝實測等級，欄＝AI 判定等級</caption>
     <thead><tr><th></th>${cm.labels.map((l) => `<th>${l}</th>`).join("")}</tr></thead><tbody>${cm.matrix.map((r, i) => `<tr><th>${cm.labels[i]}</th>${r.map((v) => {
@@ -1570,9 +1582,15 @@ function renderAdvancedStatic() {
     `<tr><td>${FS[r.fs] || r.fs}</td><td>${MODEL_ZH(r.model)}</td><td class="num">${r.MAE.toFixed(2)}</td><td class="num">${r.R2.toFixed(3)}</td></tr>`).join("")}
     <tr style="font-weight:700"><td>全部 11 項</td><td>部署主模型：梯度提升＋方向限制</td><td class="num">${mm.MAE.toFixed(2)}</td><td class="num">${mm.R2.toFixed(3)}</td></tr>
     <tr><td>不含循環次數的 10 項</td><td>部署備用模型</td><td class="num">${mm.curve_only.MAE.toFixed(2)}</td><td class="num">${mm.curve_only.R2.toFixed(3)}</td></tr></tbody>`;
-  const imp = mm.permutation_importance_mae_increase, rho = mm.spearman_with_soh;
+  // this table's HistGB rows use scripts/02_compare_models.py's settings; its last two rows (the deployed models) and
+  // the next table's first two rows (scripts/07_model_review.py) use the deployed ones - so the two unconstrained
+  // 11-input rows differ a little (1.70 / 1.72), and the constraints add the rest (1.74)
+  const hg = D.compare.find((r) => r.fs === "all_features" && r.model.startsWith("HistGB"));
+  const nc = D.review && D.review.recipes && D.review.recipes.deployed_no_constraints;
+  $("a-compare-note").textContent = hg && nc ? `這張表的「梯度提升 (Hist)」各列是比較用的設定（300 棵樹、深度 4、學習率 0.05）；最後兩列的部署模型用 150 棵樹、深度 3、學習率 0.1，下一張表的「部署主模型」和「同上，但不加方向限制」也是這個設定。所以同樣是全部 11 項、不加方向限制，這張表是 ${hg.MAE.toFixed(2)}，下一張表的「同上，但不加方向限制」是 ${nc.MAE_unseen_battery.toFixed(2)}；再加上方向限制，就是部署主模型的 ${mm.MAE.toFixed(2)}。` : "";
+  const imp = mm.permutation_importance_mae_increase;
   const order = [...M.features].sort((a, b) => imp[b] - imp[a]), top = Math.max(...Object.values(imp));
-  $("a-imp").innerHTML = order.map((k) => `<div class="imp-row"><span>${FEAT[k].zh}</span><span><span class="bar" style="display:block;width:${Math.max(0, imp[k]) / top * 100}%"></span></span><span class="val">+${fmt(Math.max(0, imp[k]), 2)} · ρ ${rho[k] >= 0 ? "+" : "−"}${Math.abs(rho[k]).toFixed(2)}</span></div>`).join("");
+  $("a-imp").innerHTML = order.map((k) => `<div class="imp-row"><span>${FEAT[k].zh}</span><span><span class="bar" style="display:block;width:${Math.max(0, imp[k]) / top * 100}%"></span></span><span class="val">+${fmt(Math.max(0, imp[k]), 2)} · ρ ${rhoText(k)}</span></div>`).join("");
   renderReview();
 }
 /* other learning methods on the same inputs (scripts/07_model_review.py) */
@@ -1637,8 +1655,10 @@ function noisyCSV(s) {
    result is compared with that charge's measured SOH */
 let csvSrc = null;
 function truthLine(s, soh, q) {
-  const d = soh - s.soh_true, inside = s.soh_true >= soh - q && s.soh_true <= Math.min(100, soh + q);
-  return `<p class="small" style="margin-top:6px">對照：這筆紀錄來自 RW18 第 ${s.idx + 1} 次診斷充電，那次實測的 SOH 是 ${fmt(s.soh_true)}%；AI 估計 ${fmt(soh)}%，相差 ${fmtSigned(d)} 個百分點，${inside ? "在" : "不在"}約 90% 區間內。</p>`;
+  // the difference and "inside the interval" use the numbers as shown (estimate, measured value, interval bounds), so
+  // the sentence checks out against the result line above it
+  const p = +fmtSoh(soh), m = +fmt(s.soh_true), lo = +fmtSoh(soh - q), hi = +fmtSoh(Math.min(100, soh + q));
+  return `<p class="small" style="margin-top:6px">對照：這筆紀錄來自 RW18 第 ${s.idx + 1} 次診斷充電，那次實測的 SOH 是 ${fmt(m)}%；AI 估計 ${fmt(p)}%，相差 ${fmtSigned(p - m)} 個百分點，${m >= lo && m <= hi ? "在" : "不在"}約 90% 區間內。</p>`;
 }
 /* problems in the uploaded record itself: shown as they are; anything else gets a general message */
 class CsvError extends Error {}
@@ -1819,7 +1839,7 @@ function runCSV() {
       notes.push(`充電器在電流還有設定值的 ${fmt(sf, sf < 10 ? 1 : 0)}% 時就停止，沒有量到降到 5%（充滿）的時間。App 依恆壓段電流的衰減（時間常數 ${fmt(f.cv_tau_min, 1)} 分）推算約在第 ${fmt(ex.marks.tend / 60, 1)} 分鐘充滿；推算會增加誤差，${iv}。${src && src.noisy
         ? "（這筆是隨機紀錄：網頁裡的 RW18 紀錄為了縮小檔案，只存到電流剛降到 5% 以下，原始紀錄會繼續充到 0.01 A；加上電流雜訊後，最後一筆讀值有時略高於 5%，App 就當成提早停止來推算。）" : ""}`);
     }
-    out.innerHTML = `<div class="out${warns.length ? " warn-on" : ""}"><span>AI 預測 SOH</span><b class="num">${fmt(r.soh)}%</b>${pill(g)}<span class="small muted">約 90% 區間 ${fmt(r.soh - q)}–${fmt(Math.min(100, r.soh + q))}%</span></div>
+    out.innerHTML = `<div class="out${warns.length ? " warn-on" : ""}"><span>AI 預測 SOH</span><b class="num">${fmtSoh(r.soh)}%</b>${pill(g)}<span class="small muted">約 90% 區間 ${fmtSoh(r.soh - q)}–${fmtSoh(Math.min(100, r.soh + q))}%</span></div>
       ${src ? truthLine(src.s, r.soh, q) : ""}
       <p class="small muted" style="margin-top:6px">上傳的紀錄視為沒看過的電池和使用方式，用較寬的區間（主模型 ${hwText(BANDS.main)}；備用模型 ${hwText(BANDS.curve_only)}，依預測值分 ≥80、60–80、&lt;60% 三段）。</p>
       ${near ? `<p class="near" style="margin-top:6px">${nearText(near, "csv")}</p>` : ""}
@@ -1861,7 +1881,7 @@ function render() {
 function renderRecycle() {
   const cur = current(), soh = cur.pred, g = gradeOf(soh);
   $("r-grade").innerHTML = pill(g);
-  $("r-verdict").textContent = `目前示範電池 AI 估計 SOH ${fmt(soh, 0)}%：${GRADES[g].verdict}`;
+  $("r-verdict").textContent = `目前示範電池 AI 估計 SOH ${fmtSoh(soh, 0)}%：${GRADES[g].verdict}`;
   for (const id of ["A", "C", "D"]) {
     const on = (id === "A" && (g === "A" || g === "B")) || id === g;
     $(`rt-${id}`).setAttribute("class", on ? "box-ai" : "box");
@@ -1869,17 +1889,17 @@ function renderRecycle() {
   // second-life checklist: what this app can supply, and what needs the carmaker or a test station
   const r0 = SESS[0].f.dcir10_mohm, r1 = cur.f.dcir10_mohm, q = intervalFor(cur.s.ex.marks, hwFor(soh, false));
   const rows = [
-    [true, "容量健康度（SOH）", `本系統 AI 估計 ${fmt(soh)}%（約 90% 區間 ${fmt(soh - q)}–${fmt(Math.min(100, soh + q))}%，實驗室條件下的驗證；實車需檢測站確認）。`],
+    [true, "容量健康度（SOH）", `本系統 AI 估計 ${fmtSoh(soh)}%（約 90% 區間 ${fmtSoh(soh - q)}–${fmtSoh(Math.min(100, soh + q))}%，實驗室條件下的驗證；實車需檢測站確認）。`],
     [true, "內阻變化", Number.isFinite(r0) && Number.isFinite(r1)
-      ? `10 秒直流內阻從第 1 次診斷的 ${fmt(r0, 0)} mΩ 變成 ${fmt(r1, 0)} mΩ（${r1 >= r0 ? "+" : "−"}${fmt(Math.abs(r1 / r0 - 1) * 100, 0)}%）。內阻越大，充放電時變成熱的能量越多；本專題資料中，這項內阻和健康度的等級相關係數是 ${MET.spearman_with_soh.dcir10_mohm < 0 ? "−" : ""}${Math.abs(MET.spearman_with_soh.dcir10_mohm).toFixed(2)}（內阻越大，健康度通常越低）。`
+      ? `10 秒直流內阻從第 1 次診斷的 ${fmt(r0, 0)} mΩ 變成 ${fmt(r1, 0)} mΩ（${r1 >= r0 ? "+" : "−"}${fmt(Math.abs(r1 / r0 - 1) * 100, 0)}%）。內阻越大，充放電時變成熱的能量越多；本專題資料中，這項內阻和健康度的等級相關係數是 ${rhoText("dcir10_mohm")}（內阻越大，健康度通常越低）。`
       : "這次診斷沒有內阻量測。"],
-    [false, "使用歷史紀錄", "電池過去的使用紀錄可以由原車廠提供，用來判斷電池的健康狀態 [13]。"],
-    [false, "模組與電芯逐一評估、分選分級", "整包電池要在檢測站評估到模組、逐一檢查電芯，再依結果分選分級，決定適合的用途 [5][12][13]。"],
+    [false, "使用歷史紀錄", "電池過去的使用紀錄可以由原車廠提供，用來判斷電池的健康狀態 [12]。"],
+    [false, "模組與電芯逐一評估、分選分級", "整包電池要在檢測站評估到模組、逐一檢查電芯，再依結果分選分級，決定適合的用途 [5][11][12]。"],
   ];
   $("r-check").innerHTML = rows.map(([ok, t, d]) => `<div class="chk"><span class="ic ${ok ? "ok" : "todo"}" aria-hidden="true">${ok ? "✓" : "…"}</span><b>${t}<span class="tag${ok ? " ai" : ""}">${ok ? "本系統可提供" : "需車廠或檢測站"}</span></b><p>${d}</p></div>`).join("");
   // carbon, route by route, for this battery
   const on = g === "B" ? "A" : g;
-  $("r-mine-h").textContent = `這顆示範電池（AI 估計 SOH ${fmt(soh, 0)}%）的三條路`;
+  $("r-mine-h").textContent = `這顆示範電池（AI 估計 SOH ${fmtSoh(soh, 0)}%）的三條路`;
   $("r-mine").innerHTML = [["A", "繼續使用（A、B 級）"], ["C", "梯次利用（C 級）"], ["D", "材料回收（D 級）"]]
     .map(([k, t]) => `<div class="${k === on ? "on" : ""}"><b>${t}${k === on ? "　← 目前建議" : ""}</b><br>${co2Line(k, soh, false)}</div>`).join("");
   const kwh = +$("r-kwh").value; $("r-kwh-v").textContent = kwh; $("r-kwh").setAttribute("aria-valuetext", `${kwh} kWh`);
@@ -1953,13 +1973,35 @@ $("csv-random").addEventListener("click", () => {
   useRecord(noisyCSV(s), s, `rw18_charge${s.idx + 1}_random_noise.csv`,
     `隨機抽到 RW18 第 ${s.idx + 1} 次診斷充電（${s.date.slice(0, 10)}），電壓、電流、溫度的每個讀值都加上一般 BMS 等級的感測器雜訊（標準差：電壓 2 mV、電流 10 mA、溫度 0.5 °C），所以每按一次，數字都會有點不同。RW18 沒有用來訓練 AI${t0 && tn ? `；在 28 顆電池的測試中，這種雜訊讓平均誤差從 ${fmt(t0.MAE, 2)} 變成 ${fmt(tn.MAE, 2)}` : ""}。`, true);
 });
-/* save what is in the text box as a .csv file (it can be uploaded again with 選擇 CSV 檔) */
-$("csv-dl").addEventListener("click", () => {
+/* save what is in the text box as a .csv file (it can be uploaded again with 選擇 CSV 檔). A standalone copy of the page
+   saves it through a Blob link. Inside the Claude artifact viewer a page may not start downloads itself: the file goes
+   through the viewer's "downloads" capability (the viewer confirms each save), and the button stays hidden where that
+   is unavailable, e.g. for people outside the owner's organization. */
+let dlCap = null;
+if (window.claude && typeof window.claude.use === "function") {
+  $("csv-dl").hidden = true;
+  Promise.resolve().then(() => window.claude.use("downloads"))
+    .then((d) => { dlCap = d || null; $("csv-dl").hidden = !dlCap; }, () => {});
+}
+const dlNote = (t) => { const n = $("csv-dl-note"); n.textContent = t; n.hidden = !t; };
+$("csv-dl").addEventListener("click", async () => {
   const text = $("csv-text").value;
+  dlNote("");
   if (!text.trim()) { $("csv-out").innerHTML = `<p class="err">文字框是空的：請先用上面的按鈕產生一筆紀錄、選擇 CSV 檔，或貼上自己的 CSV。</p>`; return; }
-  const url = URL.createObjectURL(new Blob([text.endsWith("\n") ? text : text + "\n"], { type: "text/csv" }));
+  const name = csvSrc && csvSrc.text === text ? csvSrc.name : "charge_record.csv", body = text.endsWith("\n") ? text : text + "\n";
+  if (dlCap) {
+    try { await dlCap.save({ filename: name, data: body }); } catch (e) {
+      const code = e && e.code;
+      if (code === "declined") return;                       // the viewer said no: nothing to do
+      if (code === "rate_limited") { dlNote("下載確認視窗已經開著，或短時間內按了太多次：請稍後再試。"); return; }
+      $("csv-dl").hidden = true;                             // saving is not possible in this view
+      if (code === "host_unavailable") dlNote("這個 App 不能存檔：請改用瀏覽器或電腦開啟這個網頁再下載。");
+    }
+    return;
+  }
+  const url = URL.createObjectURL(new Blob([body], { type: "text/csv" }));
   const a = document.createElement("a");
-  a.href = url; a.download = csvSrc && csvSrc.text === text ? csvSrc.name : "charge_record.csv";
+  a.href = url; a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 });
