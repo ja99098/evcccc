@@ -217,7 +217,7 @@ svg.chart{display:block; width:100%; height:auto; overflow:visible}
 
 /* advanced */
 .adv-grid{display:grid; grid-template-columns:1fr; gap:16px}
-@media (min-width:980px){ .adv-grid{grid-template-columns:1.05fr 1fr; align-items:start} }
+@media (min-width:980px){ .adv-grid{grid-template-columns:1.05fr 1fr; align-items:stretch} .adv-grid > .col > .card:last-child{flex:1} }
 .col{display:flex; flex-direction:column; gap:16px; min-width:0}
 .res-top{display:flex; gap:16px; align-items:flex-end; flex-wrap:wrap}
 .res-top .soh{font-size:3.4rem}
@@ -320,6 +320,9 @@ ol.refs li.flash{background:var(--accent-soft); border-radius:6px}
 ul.plain{margin:0; padding-left:1.2em; display:flex; flex-direction:column; gap:6px; font-size:.88rem; color:var(--ink-2)}
 .prose{display:flex; flex-direction:column; gap:10px; max-width:65ch}
 .prose p{color:var(--ink-2)}
+/* inside a fold-out the text runs the full card width and size, level with the lists above it */
+details.more > .prose{max-width:none; gap:6px}
+details.more > .prose p{font-size:.88rem}
 figure{margin:0; display:flex; flex-direction:column; gap:8px}
 figcaption{font-size:.8rem; color:var(--muted)}
 .diagram{overflow-x:auto}
@@ -357,7 +360,7 @@ figcaption{font-size:.8rem; color:var(--muted)}
 .warn-sum{font-size:.82rem; color:var(--warn-ink)}
 /* simple view: one phone-width column, two columns on wide screens */
 .s-grid{display:grid; grid-template-columns:minmax(0,1fr); gap:16px}
-@media (min-width:1000px){ .wrap.simple{max-width:1000px} .s-grid{grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start} }
+@media (min-width:1000px){ .wrap.simple{max-width:1080px} .s-grid{grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start} }
 /* the AI result of the measured RW18 cell sits in one column; the made-up demo vehicle (charge level, temperature,
    habits, mileage and the advice drawn from them) sits apart in a dashed box, so the two never read as the same car */
 .demo-zone{display:flex; flex-direction:column; gap:16px; min-width:0; border:1.5px dashed var(--copper); border-radius:calc(var(--r) + 4px);
@@ -377,6 +380,18 @@ figcaption{font-size:.8rem; color:var(--muted)}
   box-shadow:0 2px 8px var(--shadow)}
 .sticky-soh > div{max-width:1080px; margin:0 auto; padding:6px max(16px,env(safe-area-inset-right,0px)) 6px max(16px,env(safe-area-inset-left,0px));
   display:flex; flex-wrap:wrap; gap:4px 12px; align-items:center; font-size:.84rem; color:var(--ink-2)}
+/* wide desktop screens: the app bar, the simple and advanced views and the sticky bar share one wider edge;
+   in the simple view the demo box gets more room and lays its parts out in two columns, so both columns end level */
+@media (min-width:1280px){ .appbar-in, .wrap.simple, .wrap.wide, .sticky-soh > div{max-width:1240px} }
+@media (min-width:1000px){
+  .s-grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+  .demo-zone{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:auto auto auto 1fr; align-items:start}
+  .demo-zone > .zone-head, .demo-zone > .tiles{grid-column:1 / -1}
+  .demo-zone > .dz-habit{grid-column:1; grid-row:3 / span 2; align-self:stretch}
+  .dz-habit .rows{flex:1}
+  .demo-zone > .dz-use{grid-column:2; grid-row:3}
+  .demo-zone > .dz-recs{grid-column:2; grid-row:4}
+}
 .sticky-soh b{font-family:var(--font-display); font-size:1.2rem; color:var(--ink)}
 /* "why this number" */
 .attr{display:flex; flex-direction:column; gap:2px}
@@ -505,7 +520,7 @@ a.cite:hover{text-decoration:underline}
       </div>
     </div>
 
-    <section class="block">
+    <section class="block dz-habit">
       <h3>充電習慣<span class="tag demo">示範資料</span></h3>
       <div class="rows">
         <div class="row">
@@ -526,7 +541,7 @@ a.cite:hover{text-decoration:underline}
       </div>
     </section>
 
-    <section class="block">
+    <section class="block dz-use">
       <h3>累積使用<span class="tag">由電芯循環次數換算</span></h3>
       <div class="trio">
         <div><b class="num" id="s-odo">--</b><span>累積里程 km</span></div>
@@ -535,7 +550,7 @@ a.cite:hover{text-decoration:underline}
       </div>
     </section>
 
-    <section class="block">
+    <section class="block dz-recs">
       <h3>用車建議<span class="tag demo">依示範資料</span></h3>
       <div class="recs" id="s-recs"></div>
     </section>
@@ -597,7 +612,9 @@ a.cite:hover{text-decoration:underline}
           <div class="btns"><button class="btn" data-reset>重設為實測資料</button></div>
           <p class="note" id="a-parity"></p>
         </article>
+      </div>
 
+      <div class="col">
         <article class="card">
           <div class="card-head"><h2>本次充電曲線</h2><span class="small muted">BMS 可讀到的原始訊號</span></div>
           <div class="chart-wrap" id="a-curve"></div>
@@ -609,9 +626,7 @@ a.cite:hover{text-decoration:underline}
           <p class="small muted">圖上標出 AI 用到的區段：<b>等壓升</b>＝電壓從 4.10 V 到恆流結束的時間；<b>電壓線加粗的一段</b>＝算「恆流末段電壓斜率」用的最後 10 分鐘；<b>電流線加粗的一段</b>＝算「恆壓電流衰減時間常數 τ」用的恆壓段。</p>
           <p class="small muted" id="a-curve-note" hidden>曲線是原始量測；你調整的特徵不會改變這張圖。</p>
         </article>
-      </div>
 
-      <div class="col">
         <article class="card">
           <div class="card-head"><h2>模型準確度測試</h2><span class="small muted">留一顆電池交叉驗證</span></div>
           <div class="metric-tiles" id="a-metrics"></div>
