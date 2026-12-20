@@ -8,15 +8,18 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="zh_TW">
 <title>電動車電池回收利用評估系統模擬</title>
+<!-- a light/dark choice made earlier in this tab, applied before the page paints (see applyTheme) -->
+<script>try { const t = sessionStorage.getItem("ev-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <meta name="description" content="電動車電池回收利用評估系統模擬：用一次完整的診斷充電紀錄（從低電量以固定電流充到滿），AI 估計電池健康度（SOH），判斷該繼續使用、轉作儲能，還是材料回收。模型以 NASA 公開的鋰電池實驗室老化資料訓練，可拖動特徵滑桿或上傳 CSV 試算。">
 <!-- no web fonts: the Google Fonts stylesheet was the console error (blocked by ad blockers, the artifact viewer and
      offline presentations); the font stacks below fall back to the system's Chinese and monospace fonts -->
 <style>
 /* Layout: a phone-width instrument column (about 480px) that reads like a BMS readout;
    the advanced view opens into a two-column lab bench on wide screens.
-   Single light theme on purpose: the page always renders on a light ground, whatever the viewer's theme. */
+   Light and dark themes follow the device setting (prefers-color-scheme) until the visitor presses the light/dark
+   button beside the tabs, which sets data-theme on <html>; every colour comes from the variables below. */
 :root{
-  color-scheme:light;
+  color-scheme:light dark;
   /* --muted is the faintest text: at least 4.5:1 (WCAG AA) on every light ground used here (5.1:1 on --bg) */
   --bg:#eef1f6; --surface:#ffffff; --surface-2:#f5f7fb; --ink:#101a2c; --ink-2:#465269; --muted:#5a667d; --line:#d9dfe9;
   --accent:#2350d4; --accent-ink:#ffffff; --accent-soft:#e4eafc; --band:#c3d0f6; --copper:#a8541f; --copper-ink:#97491a; --copper-soft:#f7e8dc;
@@ -29,7 +32,35 @@
   --font-body:"Noto Sans TC",system-ui,-apple-system,"Segoe UI","PingFang TC","Microsoft JhengHei",sans-serif;
   --font-data:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
   --r:14px;
+  --zone-bg:#fbf4ee; --calc-ink:#1f66c2; --accent-hover:#1b41b3; --shadow:rgba(16,26,44,.08); --shadow-2:rgba(16,26,44,.22);
 }
+/* dark theme: same roles, lighter inks on dark grounds; --muted stays at least 4.5:1 on --bg and --surface.
+   Used on a dark device unless the visitor picked light (data-theme="light"), and whenever the visitor picked dark.
+   The two blocks hold the same values: keep them in step */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e131b; --surface:#161c26; --surface-2:#1d2431; --ink:#e8edf5; --ink-2:#bcc5d3; --muted:#98a3b5; --line:#2d3646;
+    --accent:#86a2ff; --accent-ink:#0b1022; --accent-soft:#1f2b4f; --band:#34467e; --copper:#e39463; --copper-ink:#f2ab7d; --copper-soft:#3a271a;
+    --good:#3fcf4f; --good-ink:#86e294; --good-soft:#163222;
+    --warn:#fab219; --warn-ink:#ffd27c; --warn-soft:#3a2d0f;
+    --serious:#ef8c63; --serious-ink:#ffb092; --serious-soft:#3e2319;
+    --critical:#e25b5b; --critical-ink:#ff9e9e; --critical-soft:#3e1b1b;
+    --s1:#5c9ff2; --s2:#f28b5e; --grid:#263142; --axis:#4b576c; --tip-bg:#e8edf5; --tip-ink:#101a2c;
+    --zone-bg:#1c1712; --calc-ink:#8cb8f5; --accent-hover:#a9bdff; --shadow:rgba(0,0,0,.4); --shadow-2:rgba(0,0,0,.55);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0e131b; --surface:#161c26; --surface-2:#1d2431; --ink:#e8edf5; --ink-2:#bcc5d3; --muted:#98a3b5; --line:#2d3646;
+  --accent:#86a2ff; --accent-ink:#0b1022; --accent-soft:#1f2b4f; --band:#34467e; --copper:#e39463; --copper-ink:#f2ab7d; --copper-soft:#3a271a;
+  --good:#3fcf4f; --good-ink:#86e294; --good-soft:#163222;
+  --warn:#fab219; --warn-ink:#ffd27c; --warn-soft:#3a2d0f;
+  --serious:#ef8c63; --serious-ink:#ffb092; --serious-soft:#3e2319;
+  --critical:#e25b5b; --critical-ink:#ff9e9e; --critical-soft:#3e1b1b;
+  --s1:#5c9ff2; --s2:#f28b5e; --grid:#263142; --axis:#4b576c; --tip-bg:#e8edf5; --tip-ink:#101a2c;
+  --zone-bg:#1c1712; --calc-ink:#8cb8f5; --accent-hover:#a9bdff; --shadow:rgba(0,0,0,.4); --shadow-2:rgba(0,0,0,.55);
+}
+:root[data-theme="light"]{color-scheme:light}
 [hidden]{display:none!important}
 *{box-sizing:border-box}
 body{background:var(--bg); color:var(--ink); font-family:var(--font-body); font-size:15px; line-height:1.6; margin:0;
@@ -59,6 +90,14 @@ button,input,select,textarea{font:inherit; color:inherit}
 .seg button{border:0; background:transparent; padding:6px 14px; border-radius:999px; cursor:pointer; font-size:.88rem; color:var(--ink-2); white-space:nowrap}
 .seg button[aria-selected="true"]{background:var(--accent); color:var(--accent-ink); font-weight:500}
 @media (max-width:520px){ .seg{width:100%} .seg button{flex:1; padding:6px 8px} }
+/* the light/dark button sits right of the tabs, outside the tablist; on phones the tabs take the rest of the row */
+.bar-ctl{display:flex; align-items:center; gap:8px}
+.theme-btn{flex:none; width:38px; height:38px; padding:0; display:grid; place-items:center; border:1px solid var(--line); border-radius:50%;
+  background:var(--surface-2); color:var(--ink-2); cursor:pointer}
+.theme-btn:hover{color:var(--accent); border-color:var(--accent)}
+.theme-btn svg{width:18px; height:18px}
+.theme-btn[aria-pressed="true"] .i-moon, .theme-btn[aria-pressed="false"] .i-sun{display:none}
+@media (max-width:520px){ .bar-ctl{width:100%} .bar-ctl .seg{flex:1; min-width:0; width:auto} }
 
 /* ---------- page ---------- */
 .wrap{max-width:480px; margin:0 auto; padding-block:16px 40px; padding-left:max(16px,env(safe-area-inset-left,0px));
@@ -106,6 +145,8 @@ button,input,select,textarea{font:inherit; color:inherit}
 .hbar-scale span{flex:none}
 .hbar-marker{position:absolute; top:0; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; font-size:.72rem; font-family:var(--font-data)}
 .hbar-marker i{display:block; width:2px; height:20px; background:var(--ink); border-radius:1px; margin-top:1px}
+/* the ~90 % interval drawn on the grade strip, so a range that reaches into the next grade can be seen */
+.hbar-int{position:absolute; top:19px; height:18px; border:2px solid var(--ink); border-radius:7px; opacity:.7; pointer-events:none}
 
 /* charts */
 .chart-wrap{position:relative; width:100%}
@@ -188,7 +229,7 @@ svg.chart{display:block; width:100%; height:auto; overflow:visible}
 .slider-row input[type=range]{flex:1; accent-color:var(--accent); min-width:0}
 .badge{font-size:.7rem; padding:2px 8px; border-radius:999px; border:1px solid var(--line); white-space:nowrap; color:var(--ink-2); flex:none}
 .badge.direct{border-color:var(--good); color:var(--good-ink)}
-.badge.calc{border-color:var(--s1); color:#1f66c2}
+.badge.calc{border-color:var(--s1); color:var(--calc-ink)}
 .badge.part{border-color:var(--copper); color:var(--copper)}
 .badge.derived{border-style:dashed}
 
@@ -275,6 +316,7 @@ textarea{width:100%; min-height:120px; border:1px solid var(--line); border-radi
 details.more > summary{cursor:pointer; font-weight:500; color:var(--accent); font-size:.9rem}
 ol.refs{margin:0; padding-left:1.4em; display:flex; flex-direction:column; gap:6px; font-size:.8rem; color:var(--ink-2)}
 ol.refs a{word-break:break-all}
+ol.refs li.flash{background:var(--accent-soft); border-radius:6px}
 ul.plain{margin:0; padding-left:1.2em; display:flex; flex-direction:column; gap:6px; font-size:.88rem; color:var(--ink-2)}
 .prose{display:flex; flex-direction:column; gap:10px; max-width:65ch}
 .prose p{color:var(--ink-2)}
@@ -297,7 +339,7 @@ figcaption{font-size:.8rem; color:var(--muted)}
 @media (max-width:420px){ .fact{grid-template-columns:1fr} .fact b{grid-row:auto} }
 .calc{display:flex; flex-direction:column; gap:8px}
 #a-scatter{max-width:460px; margin:0 auto}
-@media (prefers-reduced-motion:no-preference){ .hbar-marker{transition:left .4s ease} .stack span,.imp-row .bar{transition:width .4s ease} }
+@media (prefers-reduced-motion:no-preference){ .hbar-marker,.hbar-int{transition:left .4s ease, width .4s ease} .stack span,.imp-row .bar{transition:width .4s ease} }
 
 /* tagline, source tags, notes */
 .tagline{font-size:.92rem; color:var(--ink-2); font-weight:500}
@@ -319,13 +361,20 @@ figcaption{font-size:.8rem; color:var(--muted)}
 /* the AI result of the measured RW18 cell sits in one column; the made-up demo vehicle (charge level, temperature,
    habits, mileage and the advice drawn from them) sits apart in a dashed box, so the two never read as the same car */
 .demo-zone{display:flex; flex-direction:column; gap:16px; min-width:0; border:1.5px dashed var(--copper); border-radius:calc(var(--r) + 4px);
-  background:#fbf4ee; padding:12px}
+  background:var(--zone-bg); padding:12px}
 .zone-head{font-size:.82rem; color:var(--ink-2); line-height:1.5}
 .zone-head b{display:block; font-size:.95rem; color:var(--copper-ink)}
 .tag.lab{color:var(--warn-ink); background:var(--warn-soft); border-color:transparent; margin:0 4px 0 0}
+/* "re-check first": the interval crosses the 80 % or 60 % line, so the battery could go either way */
+.rc{color:var(--warn-ink); font-weight:700}
+.tag.rc{background:var(--warn-soft); border-color:transparent; margin-left:6px; vertical-align:middle}
+.pb-bar{display:inline-block; width:64px; height:8px; margin-right:6px; vertical-align:middle; border-radius:4px; overflow:hidden; background:var(--surface-2)}
+.pb-bar i{display:block; height:100%; background:var(--s1)}
+@media (max-width:420px){ .pb-bar{width:40px} }
+.diagram .box-maybe{fill:var(--surface); stroke:var(--accent); stroke-width:1.4; stroke-dasharray:4 3}
 /* advanced: the AI result stays in view while the sliders further down are dragged */
 .sticky-soh{position:fixed; left:0; right:0; top:var(--appbar-h,56px); z-index:4; background:var(--surface); border-bottom:1px solid var(--line);
-  box-shadow:0 2px 8px rgba(16,26,44,.08)}
+  box-shadow:0 2px 8px var(--shadow)}
 .sticky-soh > div{max-width:1080px; margin:0 auto; padding:6px max(16px,env(safe-area-inset-right,0px)) 6px max(16px,env(safe-area-inset-left,0px));
   display:flex; flex-wrap:wrap; gap:4px 12px; align-items:center; font-size:.84rem; color:var(--ink-2)}
 .sticky-soh b{font-family:var(--font-display); font-size:1.2rem; color:var(--ink)}
@@ -364,9 +413,12 @@ details.concept[open] > summary{margin-bottom:12px}
 /* back to top: a small round button in the bottom-right corner, shown once the page has been scrolled down */
 .totop{position:fixed; z-index:6; right:max(16px,env(safe-area-inset-right,0px)); bottom:max(16px,env(safe-area-inset-bottom,0px));
   width:44px; height:44px; padding:0; border:0; border-radius:50%; background:var(--accent); color:var(--accent-ink); cursor:pointer;
-  display:grid; place-items:center; box-shadow:0 2px 10px rgba(16,26,44,.22); opacity:0; visibility:hidden; transform:translateY(8px)}
+  display:grid; place-items:center; box-shadow:0 2px 10px var(--shadow-2); opacity:0; visibility:hidden; transform:translateY(8px)}
 .totop.show{opacity:1; visibility:visible; transform:none}
-.totop:hover{background:#1b41b3}
+.totop:hover{background:var(--accent-hover)}
+/* citation numbers in the simple view jump to the reference list in the advanced view */
+a.cite{text-decoration:none}
+a.cite:hover{text-decoration:underline}
 .totop:focus-visible{border-radius:50%; outline-offset:3px}
 @media (prefers-reduced-motion:no-preference){ .totop{transition:opacity .2s ease, transform .2s ease, visibility .2s} }
 @media print{ .totop{display:none} }
@@ -381,20 +433,26 @@ details.concept[open] > summary{margin-bottom:12px}
         <div class="brand-car" id="carline">示範車輛 · 60 kWh 中型休旅</div>
       </div>
     </div>
-    <nav class="seg" role="tablist" aria-label="切換模式">
-      <button role="tab" id="tab-simple" data-view="simple" aria-controls="v-simple" aria-selected="true">簡易模式</button>
-      <button role="tab" id="tab-advanced" data-view="advanced" aria-controls="v-advanced" aria-selected="false" tabindex="-1">進階模式</button>
-      <button role="tab" id="tab-recycle" data-view="recycle" aria-controls="v-recycle" aria-selected="false" tabindex="-1">回收減碳</button>
-    </nav>
+    <div class="bar-ctl">
+      <nav class="seg" role="tablist" aria-label="切換模式">
+        <button role="tab" id="tab-simple" data-view="simple" aria-controls="v-simple" aria-selected="true">簡易模式</button>
+        <button role="tab" id="tab-advanced" data-view="advanced" aria-controls="v-advanced" aria-selected="false" tabindex="-1">進階模式</button>
+        <button role="tab" id="tab-recycle" data-view="recycle" aria-controls="v-recycle" aria-selected="false" tabindex="-1">回收減碳</button>
+      </nav>
+      <button class="theme-btn" id="theme-btn" type="button" aria-pressed="false" aria-label="深色模式" title="切換深淺色（預設跟著裝置）">
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>
+      </button>
+    </div>
   </div>
 </header>
 
 <main class="wrap" id="wrap">
-  <noscript><p class="noscript">這個頁面要用 JavaScript 載入 AI 模型和示範數據，請在支援 JavaScript 的瀏覽器中開啟（手機的檔案預覽或封鎖腳本時，數字會停在「--」）。</p></noscript>
+  <noscript><p class="noscript">這個頁面要用 JavaScript 載入 AI 模型和示範數據，請在支援 JavaScript 的瀏覽器中開啟（封鎖腳本時，數字會停在「--」）。</p></noscript>
   <p class="tagline">用一次完整的「診斷充電」紀錄（從低電量以固定電流充到滿），AI 估計電池健康度，判斷該繼續使用、轉作儲能，還是材料回收。</p>
   <section class="scenario" id="scenario" aria-label="示範情境">
     <div class="chips" id="chips"></div>
-    <p class="demo-note" id="demo-note">里程、快充比例等使用習慣是示範資料，不影響 AI 的判斷。健康度是 AI 分析一顆真實實驗電池（NASA RW18）的充電紀錄算出來的，這顆電池沒有用來訓練 AI。</p>
+    <p class="demo-note" id="demo-note">健康度由 AI 分析真實實驗電池 NASA RW18 的充電紀錄算出（這顆電池沒有用來訓練 AI）；里程、充電習慣是示範資料。</p>
     <div class="adj-note" id="adj-note" hidden><span>目前顯示的是進階模式手動調整後的假設數值。</span><button class="linkbtn" data-reset>重設為實測資料</button></div>
   </section>
 
@@ -411,13 +469,11 @@ details.concept[open] > summary{margin-bottom:12px}
         </div>
         <div id="s-grade"></div>
       </div>
-      <p class="fnote" id="s-int-note">這個區間只在實驗室的充電條件下驗證過。用在實際電動車，誤差可能大到<span id="s-int-x">好幾倍</span>（模擬實車充電的測試，見進階模式）；而且 AI 有一部分靠循環次數判斷，這個關係是從實驗室加速老化的電池學來的，實車電池在同樣次數下通常更健康。要不要換電池、送回收，請以檢測站的結果為準。</p>
       <p class="verdict" id="s-verdict"></p>
       <p class="near" id="s-near" hidden></p>
       <div id="s-hbar"></div>
       <div class="card-head"><span class="label">健康度趨勢</span><span class="small muted">每次診斷充電的 AI 估計</span></div>
       <div class="chart-wrap" id="s-trend"></div>
-      <p class="lab-note" id="s-lab"></p>
     </article>
 
     <section class="block" id="s-recs-ai-b" hidden>
@@ -434,7 +490,7 @@ details.concept[open] > summary{margin-bottom:12px}
     </div>
 
     <div class="col demo-zone" role="region" aria-label="示範車主資料">
-    <p class="zone-head"><b>示範車主資料</b>這一區是一台假設的 60 kWh 車：電量、溫度和充電習慣是示範資料，里程和放電量是把 RW18 的循環次數換算過來的。它們不是 RW18 電池的實測，也不影響 AI 判讀的健康度；下面的用車建議也是依這些示範資料給的。</p>
+    <p class="zone-head"><b>示範車主資料</b>一台假設的 60 kWh 車，不影響左邊 AI 判讀的健康度。<button class="linkbtn" data-goto="advanced" data-jump="m-demo">ⓘ 怎麼來的</button></p>
     <div class="tiles">
       <div class="tile">
         <span class="label">目前電量<span class="tag demo" id="s-soc-tag">示範資料</span></span>
@@ -445,7 +501,7 @@ details.concept[open] > summary{margin-bottom:12px}
         <span class="label">電池溫度<span class="tag demo">示範資料</span></span>
         <div class="big" id="s-temp">--</div>
         <div class="sub" id="s-temp-st"></div>
-        <div class="fnote">一般電芯適合充電的溫度：<span class="num" style="white-space:nowrap">0–45 °C</span> [14]</div>
+        <div class="fnote">適合充電：<span class="num" style="white-space:nowrap">0–45 °C</span> <a class="cite" href="#ref-14" data-ref="14">[14]</a></div>
       </div>
     </div>
 
@@ -507,7 +563,7 @@ details.concept[open] > summary{margin-bottom:12px}
           <p class="warn-sum" id="a-warn-sum" hidden>⚠ 有特徵超出訓練資料範圍或組合不合理（見下方「電池核心特徵」），這個預測只供參考。</p>
           <div class="adj-note" id="a-adjbar" hidden><span>你已手動調整特徵，這是假設情境，沒有實測值可對照。</span><button class="linkbtn" data-reset>重設為實測資料</button></div>
           <div>
-            <label class="label" for="a-slider">切換 RW18 的第幾次診斷充電</label>
+            <label class="label" for="a-slider">切換 RW18 的第幾次診斷充電（一開始是第 6 次＝B 情境）</label>
             <div class="slider-row"><input type="range" id="a-slider" min="1" max="27" step="1" value="6" aria-label="切換 RW18 的第幾次診斷充電"><span class="num" id="a-slider-v">6 / 27</span></div>
           </div>
           <details class="fr-how" id="a-why27"><summary>為什麼只有 27 次？</summary><p>RW18 的實驗大約每 50 次隨機充放電，才做一次標準診斷：先以 1 A 放電量出當時的容量，再以固定 2 A 充滿，整個實驗共 28 次。第 3 次的原始紀錄步驟標記錯位一格、無法使用，所以剩 27 次，依時間排成第 1–27 次。其餘 1,284 次日常充電，前面的放電是隨機的，旁邊也沒有量容量，沒有實測值可以對照，所以不列入。</p></details>
@@ -572,8 +628,14 @@ details.concept[open] > summary{margin-bottom:12px}
             </details>
           </details>
           <details class="more">
-            <summary>等級判定混淆矩陣、外部資料、模型比較、其他學習方法</summary>
+            <summary>等級判定、三種去向與複檢、逐顆誤差、外部資料、模型比較、其他學習方法</summary>
             <div class="tbl-wrap" style="margin-top:10px"><table class="cm" id="a-cm"></table></div>
+            <p class="small" style="color:var(--ink-2);margin-top:6px" id="a-route"></p>
+            <details class="more" style="margin-top:8px">
+              <summary>28 顆電池各自的誤差</summary>
+              <p class="small" style="color:var(--ink-2);margin-top:6px" id="a-pb-note"></p>
+              <div class="tbl-wrap"><table id="a-pb"></table></div>
+            </details>
             <div class="tbl-wrap" style="margin-top:12px"><table id="a-ext"></table></div>
             <p class="small" style="color:var(--ink-2);margin-top:6px" id="a-ext-note"></p>
             <div class="tbl-wrap" style="margin-top:12px"><table id="a-compare"></table></div>
@@ -591,10 +653,11 @@ details.concept[open] > summary{margin-bottom:12px}
 
         <article class="card">
           <div class="card-head"><h2>用你的充電紀錄試試看</h2></div>
-          <p class="small" style="color:var(--ink-2)">貼上或上傳 CSV：欄位 <span class="num">time_s, voltage_v, current_a, temperature_c</span>。欄名下的第一筆資料放充電前的靜置讀值（電流 0），用來算內阻；電壓請用單顆電芯電壓（V 或 mV 皆可）。充電電流記成正值或負值都可以，App 會自動判斷方向。</p>
+          <p class="small" style="color:var(--ink-2)">貼上或上傳 CSV：欄位 <span class="num">time_s, voltage_v, current_a, temperature_c</span>。欄名下的第一筆資料放充電前的靜置讀值（電流 0），用來算「充電瞬間的歐姆內阻」（訓練資料也是用同一個方法，從充電開始時的電壓跳升算的；和下面的 10 秒內阻是不同的量）；電壓請用單顆電芯電壓（V 或 mV 皆可）。充電電流記成正值或負值都可以，App 會自動判斷方向。<b>檔案只在你的瀏覽器裡計算，不會上傳到任何伺服器。</b></p>
           <p class="small muted">單位：時間預設是秒，也可以是日期時間（例如 <span class="num">2026-12-01 20:00:00</span>）；毫秒或分鐘請把欄名寫成 <span class="num">time_ms</span>、<span class="num">time_min</span>。電流若是 mA，欄名寫 <span class="num">current_ma</span>（數值上千時也會自動換算）。分號分隔、逗號當小數點的格式也可以。上傳的紀錄視為沒看過的電池，用較寬的區間。</p>
-          <label class="inl" for="csv-efc">循環次數（BMS 讀值，選填）<input type="number" id="csv-efc" min="0" step="any" placeholder="例如 150"></label>
+          <label class="inl" for="csv-efc">循環次數（等效滿充放次數，選填）<input type="number" id="csv-efc" min="0" step="any" placeholder="例如 150"></label>
           <label class="inl" for="csv-r10">10 秒直流內阻 mΩ（選填）<input type="number" id="csv-r10" min="0" step="any" placeholder="例如 140"></label>
+          <p class="fnote">循環次數要填「等效滿充放次數」（累計放電量 ÷ 電池容量），各車廠 BMS 的「次數」算法不一定相同；10 秒內阻要是充飽後以小電流放電 10 秒量到的值（訓練資料用 1 A，約 0.5C）。不確定、或換過電池模組，就留空：沒有循環次數時改用不需使用歷史的備用模型，沒有內阻時模型以缺值處理。</p>
           <div class="btns" role="group" aria-label="隨機測試資料">
             <button class="btn" id="csv-random">隨機產生一筆 CSV 並計算</button>
             <span class="small muted">隨機抽一次 RW18 診斷充電，加上感測器雜訊</span>
@@ -624,7 +687,7 @@ details.concept[open] > summary{margin-bottom:12px}
 
     <article class="card">
       <div class="card-head"><h2>資料來源與方法</h2><span class="small muted">使用限制、訓練資料與模型</span></div>
-      <h3>使用限制</h3>
+      <h3 id="m-lims">使用限制</h3>
       <ul class="plain">
         <li><b>最主要的限制：循環次數和健康度的關係是從實驗室學來的。</b>實驗室是加速老化（大電流、每次放到底），同樣的循環次數下，實車電池通常比這裡健康。主模型的預測有一大部分來自循環次數（在「為什麼是這個數字？」常排在前幾名），所以這是搬到實車時最大的風險：要先用實車資料重新校正循環次數與健康度的關係。</li>
         <li id="m-lim-acc">準確度大多是「實驗室電芯測實驗室電芯」，用在實車前需要先用實車資料重新校正。</li>
@@ -634,7 +697,7 @@ details.concept[open] > summary{margin-bottom:12px}
       <details class="more">
         <summary>其他 5 項限制（溫度、初始容量、內阻量測、滑桿組合、不預估剩餘年限）</summary>
         <ul class="plain" style="margin-top:6px">
-          <li>訓練資料的充電起始溫度約 17–42 °C。只用室溫電池訓練、去預測沒看過的 40 °C 電池時，預測平均偏低約 2 個百分點；在更冷或更熱的環境充電，誤差可能變大，超出訓練範圍時頁面會提示。</li>
+          <li>訓練資料的充電起始溫度約 17–42 °C。只用室溫電池訓練、去預測沒看過的 40 °C 電池時，預測平均偏低約 2 個百分點；在更冷或更熱的環境充電，誤差可能變大，超出訓練範圍時頁面會提示。這和電芯可以安全充電的 0–45 °C [14] 是兩回事：例如在 5–10 °C 充電，對電芯是安全的，但已經超出 AI 學過的範圍。</li>
           <li>SOH 以每顆電池自己的初始容量為 100%，出廠容量本來就偏低的電芯會被低估。</li>
           <li>內阻的數值和量測方式有關（電流大小、量測的時間點、接線），電芯之間也有差異：這份資料中健康度 100% 的新電池，10 秒內阻就從約 90 到 195 mΩ 不等，所以看同一顆電池前後的變化最可靠。換成其他 BMS 或量測方式時，數值不能直接比較，需要重新校正。</li>
           <li>滑桿可以組合出真實電池不會出現的數值，這時的預測只是「假設情境」，頁面會提示。</li>
@@ -642,17 +705,28 @@ details.concept[open] > summary{margin-bottom:12px}
           <li>網頁不預估「還要多久會降到 80%」。用 AI 最近 3–6 次的估計對循環次數畫直線外推，回測 28 顆電池：外推到 80% 的誤差中位數約是剩餘循環數的 20–35%，外推到 60% 則有 70–110%，而且多半估得太晚（電池老化後期會加速）。這樣的準確度還不足以給車主一個「幾年後」的數字。</li>
         </ul>
       </details>
+      <details class="more" id="m-demo">
+        <summary>示範車主資料怎麼來的（簡易模式右半邊）</summary>
+        <ul class="plain" style="margin-top:6px">
+          <li>簡易模式右半邊是一台假設的 60 kWh 車：電池溫度、快充比例、常用電量區間、高電量停放時間都是示範用的假設值，取自 A–D 情境（RW18 第 3、6、13、23 次）中循環次數最接近的一組；車齡和累計充電次數依循環次數在這幾組之間內插；目前電量是情境的預設值，在進階模式可以調整。它們不是 RW18 的實測，也不影響 AI 判讀的健康度。</li>
+          <li><span id="m-demo-lab"></span></li>
+          <li>累積放電量＝循環次數（等效滿充放次數）× 60 kWh；累積里程＝累積放電量 ÷ 每百公里 16.5 kWh；預估可行駛＝電量 × 60 kWh × 健康度 ÷ 16.5 kWh × 100 km。16.5 kWh/100 km 是示範假設，不是 WLTP、EPA 等任何一套測試標準的數字，也沒有依溫度、老化或駕駛習慣打折。只有健康度和電量會改變續航：進階模式裡拖動電池特徵滑桿，會透過 AI 估計的健康度改變續航；調整「目前電量」也會。</li>
+          <li>電池溫度的狀態用一般 18650 電芯的充電溫度 0–45 °C、放電 −10–60 °C 判斷 [14]；這是另一款 18650 電芯（Samsung INR18650-35E）的暫定版規格，不一定和 NASA 實驗電芯同款，只用來說明一般電芯的溫度範圍。低於 0 °C 充電，負極可能析出金屬鋰 [15]。AI 模型的訓練資料只涵蓋充電起始溫度約 17–42 °C（見上面的使用限制）。</li>
+          <li>用車建議的依據：長時間停在高電量與大量快充會加速老化 [3][4]，溫度範圍 [14][15]；觸發建議的門檻（本月高電量停放 20 小時、快充比例 30%）是自訂的。</li>
+        </ul>
+      </details>
       <details class="more">
         <summary>訓練資料、模型與預測區間怎麼來的</summary>
       <div class="prose" style="margin-top:6px">
-        <p><b>訓練資料</b>：NASA Ames 預測卓越中心（PCoE）公開的 Randomized Battery Usage Data Set [1][2]。28 顆 18650 鋰離子電芯在室溫或 40 °C 下反覆以隨機電流放電（模擬不規則的實際使用），每約 50 次循環做一次標準參考測試，包括一次標準參考充電（以 2 A 定電流充到 4.2 V，再定電壓充到電流低於 0.01 A，這就是 AI 的輸入），以及以 1 A 定電流放電量測容量（標準答案）。</p>
+        <p><b>訓練資料</b>：NASA Ames 預測卓越中心（PCoE）公開的 Randomized Battery Usage Data Set [1][2]。28 顆 18650 鋰離子電芯在室溫或 40 °C 下反覆以隨機電流放電（模擬不規則的實際使用），每約 50 次循環做一次標準參考測試，包括一次標準參考充電（以 2 A 定電流充到 4.2 V，再定電壓充到電流低於 0.01 A，這就是 AI 的輸入），以及以 1 A 定電流放電量測容量（標準答案）。28 顆新電池第一次量到的容量約 1.93–2.15 Ah，所以 2 A 充電約是 1C、1 A 放電約是 0.5C。</p>
         <p><b>每筆樣本</b>＝一次標準參考充電的原始曲線（時間、電壓、電流、溫度）、當時的循環次數與 10 秒直流內阻，以及同一時段量到的容量。去除前一步不是「放電後靜置」的充電與感測器異常的溫度點後，共 <span class="num" id="m-n">--</span> 筆、28 顆電池。</p>
         <p><b>循環次數</b>：把實驗中每一次放電的電量（安培小時）累加，再除以這顆電池第一次量到的容量，也就是 BMS 常用的「等效滿充放次數」。</p>
         <p><b>10 秒直流內阻</b>：每次參考測試後電池充飽時，施加 1 A 放電脈衝，取「脈衝前靜置電壓 − 第 10 秒電壓」÷ 電流。約 87% 的樣本有這項量測，其餘由模型以缺值處理。</p>
-        <p><b>SOH 定義</b>：當次實測容量 ÷ 該電池第一次量到的容量 × 100%。資料涵蓋 SOH <span class="num" id="m-soh">--</span>。</p>
-        <p><b>模型</b>：梯度提升決策樹（scikit-learn HistGradientBoostingRegressor，150 棵樹、深度 3），並加上方向限制（依 28 顆電池的整體趨勢設定）：恆流時間、恆流佔比、等壓升時間越長，SOH 預測只會不變或上升；恆流末段電壓斜率、內阻、循環次數越高，只會不變或下降。這是整份資料的趨勢，不是每顆電池每個階段都成立的物理定律<span id="m-dir"></span>，所以拖動滑桿看到的是整體趨勢的方向。另訓練一個不需循環次數（只用充電曲線與內阻）的備用模型，給不知道使用歷史的二手電池使用。網頁內建的兩個模型都排除 RW18 後以其餘 27 顆電池訓練，直接在瀏覽器內計算，不需連網。</p>
+        <p><b>SOH 定義</b>：當次實測容量 ÷ 該電池第一次量到的容量 × 100%。資料涵蓋 SOH <span class="num" id="m-soh">--</span>。沒有截斷在 100%：少數電池之後量到的容量略高於第一次，所以最高略超過 100%。</p>
+        <p><b>模型</b>：梯度提升決策樹（scikit-learn HistGradientBoostingRegressor，150 棵樹、深度 3），並加上方向限制（依 28 顆電池的整體趨勢設定）：恆流時間、恆流佔比、等壓升時間越長，SOH 預測只會不變或上升；恆流末段電壓斜率、內阻、循環次數越高，只會不變或下降。這是整份資料的趨勢，不是每顆電池每個階段都成立的物理定律<span id="m-dir"></span>，所以拖動滑桿看到的是整體趨勢的方向。其餘 4 項輸入（恆壓階段時間、恆壓電流衰減時間常數 τ、充電起始溫度、恆流階段溫升）也在模型裡，但沒有方向限制，影響的方向由資料決定。另訓練一個不需循環次數（只用充電曲線與內阻）的備用模型，給不知道使用歷史的二手電池使用。網頁內建的兩個模型都排除 RW18 後以其餘 27 顆電池訓練，直接在瀏覽器內計算，不需連網。不過方向限制、模型做法的比較和預測區間，都是用包含 RW18 在內 28 顆電池的留一驗證決定的，所以 RW18 的展示不算完全的盲測。</p>
         <p><b>為什麼不換更複雜的模型</b>：我們另外試了 4 種做法，包括常見的「三模型集成」（梯度提升、極限隨機樹、線性迴歸三者的預測加權平均）。集成在實驗室資料上的平均誤差小一點，但差距在統計誤差範圍內；用在模擬的電動車充電資料時反而較差，拖動滑桿時也會出現和整體趨勢相反的變化。所以保留目前這個較簡單、方向都符合整體趨勢的模型。比較表在「模型準確度測試」卡片下方的展開區。</p>
         <p><b>約 90% 預測區間</b>：取留一顆電池驗證的誤差，依 AI 預測值分成 ≥80%、60–80%、&lt;60% 三段，各取誤差絕對值的第 90 百分位。健康的電池比較好預測，區間較窄；60–80% 這段老化方式差異最大，區間較寬。<span id="m-band"></span></p>
+        <p>充電器提早停止、App 要推算充滿時間時，改用同樣停止程度的回測誤差（把紀錄截在設定電流 10%、20% 等停止點的測試），和原本的區間取較寬的一個，結果頁會寫出用的是哪一個測試。這些區間的限制：所有驗證樣本一起取百分位，量測次數多的電池權重較大，同一顆電池前後幾次的誤差也互相有關，所以對一顆沒看過的電池，實際涵蓋率可能低於 90%；在 80% 和 60% 的分段處，區間寬度會跳一格；區間是對稱的，但有些情況會固定偏一邊（例如只用室溫電池訓練、預測 40 °C 的電池時，平均偏低約 2 點）。</p>
       </div>
       </details>
     </article>
@@ -704,7 +778,7 @@ details.concept[open] > summary{margin-bottom:12px}
           <polyline class="ln" points="358,376 372,376 372,30 262,30" marker-end="url(#ar)"/>
           <text class="sm" x="366" y="130" text-anchor="end">裝進新車</text>
         </svg>
-        <figcaption>AI 判斷健康度後分成三條路：還能用就繼續上路；退化到一般電動車退役範圍的電池先轉作儲能，用完再回收；健康度過低的直接拆解成電池級材料，做成新電池。80% 門檻參考 DOE [5]，60% 為本專題自訂；回收少排 58–81% 是單一回收廠的研究結果 [7]。</figcaption>
+        <figcaption>AI 判斷健康度後分成三條路：還能用就繼續上路；退化到一般電動車退役範圍的電池先轉作儲能，用完再回收；健康度過低的直接拆解成電池級材料，做成新電池。80% 門檻參考 DOE [5]，60% 為自訂；回收少排 58–81% 是單一回收廠的研究結果 [7]。這是簡化示意：實際回收還有放電、破碎成黑粉等前處理，也有火法、直接回收等不同路線；梯次利用通常要拆到模組重新分選，剔除膨脹或內短路的模組，不是整包直接轉儲能 [11][12]。預測區間跨過 80% 或 60% 的門檻時，另一個可能的去向會用虛線框標出。</figcaption>
       </figure>
     </article>
 
@@ -717,7 +791,7 @@ details.concept[open] > summary{margin-bottom:12px}
     <article class="card">
       <h2>回收和減碳有什麼關係？</h2>
       <div class="facts">
-        <div class="fact"><b class="num">61–106</b><p>製造電池時，每 1 kWh 容量約排放 61–106 公斤 CO₂e。做新電池本身就很耗碳。</p><span class="src">IVL 瑞典環境研究院，2019 [6]</span></div>
+        <div class="fact"><b class="num">61–106</b><p>製造電池時，每 1 kWh 容量約排放 61–106 公斤 CO₂e。做新電池本身就很耗碳。</p><span class="src">IVL 瑞典環境研究院，2019 [6]；較舊的文獻，沒有細分電池化學體系，近年製程與電網減碳可能讓實際數值較低</span></div>
         <div class="fact"><b class="num">≈ 80%</b><p>電動車電池在車上「退休」時，可能還有約 80% 的可用容量，在其他用途中最多還能再用約 10 年。拿去做儲能，就可以少做一顆新的儲能電池。</p><span class="src">美國能源部 AFDC [5]</span></div>
         <div class="fact"><b class="num">58–81%</b><p>用回收料生產電池級材料，溫室氣體排放比開採、精煉新礦少 58–81%。數據主要來自單一回收業者（美國內華達州的 Redwood Materials），史丹佛大學的報導也說明這不代表整個新興電池回收產業的表現；而且用電來源不同，回收的溫室氣體排放最多可差到五倍。</p><span class="src">Machala et al., Nature Communications 2025 [7]；Stanford Report 2025 [16]</span></div>
       </div>
@@ -754,8 +828,8 @@ details.concept[open] > summary{margin-bottom:12px}
             <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
           </defs>
           <rect class="box-ai" x="70" y="8" width="220" height="44" rx="8"/>
-          <text x="180" y="28" text-anchor="middle">AI 偵測：SOH &lt; 80% 或異常</text>
-          <text class="sm" x="180" y="44" text-anchor="middle">例如內阻突然升高、溫升過大</text>
+          <text x="180" y="28" text-anchor="middle">AI 估計：SOH &lt; 80%</text>
+          <text class="sm" x="180" y="44" text-anchor="middle">未來可加：內阻突增、溫升異常偵測</text>
           <line class="ln" x1="180" y1="52" x2="180" y2="82" marker-end="url(#ar2)"/>
           <text class="sm" x="188" y="72">推播通知車主</text>
           <rect class="box" x="70" y="84" width="220" height="40" rx="8"/>
@@ -780,14 +854,14 @@ details.concept[open] > summary{margin-bottom:12px}
           <text x="260" y="367" text-anchor="middle">梯次利用或回收</text>
           <text class="sm" x="180" y="410" text-anchor="middle">虛線框＝目前台灣還無法完整做到的環節</text>
         </svg>
-        <figcaption>這個流程把「發現電池該保養或退役」到「送去處理」自動化。手機本身有 GPS，定位不是最大問題；真正缺的是能讓 App 指揮車輛自駕的介面，以及能接收整包電動車電池的檢測與回收站。所以本專題只做到示意，沒有實作導航功能。</figcaption>
+        <figcaption>這個流程把「發現電池該保養或退役」到「送去處理」自動化。真正的缺口包括：地下停車場收不到 GPS、需要高精地圖；無人車上路的法規與肇事責任、保險；車廠是否開放外部 App 遠端喚醒和控制車輛（資安限制）；以及能接收整包電動車電池的檢測與回收站。很多新車的電池採 CTP／CTB 一體化結構，也不一定能「換新模組」。這裡只做到示意，沒有實作導航功能；網頁內建的 AI 也只估計 SOH，沒有做內阻突增、溫升異常的偵測。</figcaption>
       </figure>
      </details>
     </article>
     <nav class="next" aria-label="下一步"><button class="btn" data-goto="simple">← 回到車主畫面</button></nav>
   </section>
 
-  <section class="card" aria-label="常見問題">
+  <section class="card" id="faq" aria-label="常見問題" hidden>
     <h3>常見問題</h3>
     <div>
       <details class="faq">
@@ -796,19 +870,19 @@ details.concept[open] > summary{margin-bottom:12px}
       </details>
       <details class="faq">
         <summary>80% 和 60% 的門檻依據是什麼？</summary>
-        <p>80% 參考美國能源部：電動車電池在車上退休時，可能還有約 80% 的可用容量，適合轉作儲能 [5]。60% 是本專題自訂的示範分界，沒有統一的國際標準。實際上能不能梯次利用，要看檢測站的評估結果（健康度、使用歷史、模組與電芯的狀況）和儲能用途的需求 [11][12]。</p>
+        <p>80% 參考美國能源部：電動車電池在車上退休時，可能還有約 80% 的可用容量，適合轉作儲能 [5]。80% 是常見的參考分界，不是法定的強制退役線：續航還夠用，就可以繼續開。60% 是自訂的示範分界，沒有統一的國際標準。實際上能不能梯次利用，要看檢測站的評估結果（健康度、使用歷史、模組與電芯的狀況）和儲能用途的需求 [11][12]。</p>
       </details>
       <details class="faq">
         <summary>實車要怎麼取得這些資料？</summary>
-        <p>需要電池管理系統（BMS）在一次完整的「定電流 → 定電壓」充電中，每 1–2 分鐘記錄一筆電芯電壓、電流和溫度，再加上循環次數與內阻。目前車主多半無法直接下載這些原始資料；歐盟電池法規已要求電動車電池的 BMS 存有判斷健康度與預期壽命所需的參數，並讓合法購買電池的人（包括獨立業者）以唯讀方式取得，用來評估剩餘價值、協助再使用或轉作他用（第 14 條）[13]。進階模式的「用你的充電紀錄試試看」就是模擬這個流程。</p>
+        <p>需要電池管理系統（BMS）在一次完整的「定電流 → 定電壓」充電中，每 1–2 分鐘記錄一筆電芯電壓、電流和溫度，再加上循環次數與內阻。目前車主多半無法直接下載這些原始資料；歐盟電池法規已要求電動車電池的 BMS 存有判斷健康度與預期壽命所需的參數，並讓合法購買電池的人（包括獨立業者）以唯讀方式取得，用來評估剩餘價值、協助再使用或轉作他用（第 14 條）[13]。不過法規保障的是判斷健康度的相關參數，不一定包含這個模型需要的完整原始充電曲線。進階模式的「用你的充電紀錄試試看」就是模擬這個流程。</p>
       </details>
     </div>
   </section>
 
-  <footer class="card" aria-label="參考資料">
+  <footer class="card" id="refs" aria-label="參考資料" hidden>
     <h3>參考資料</h3>
     <ol class="refs">
-      <li>B. Bole, C. Kulkarni, M. Daigle, “Randomized Battery Usage Data Set”, NASA Prognostics Data Repository, NASA Ames Research Center. <a href="https://www.nasa.gov/intelligent-systems-division/discovery-and-systems-health/pcoe/pcoe-data-set-repository/" target="_blank" rel="noopener">NASA PCoE 資料庫（第 11 項）</a>；下載自 <a href="https://data.nasa.gov/dataset/randomized-battery-usage-1-random-walk" target="_blank" rel="noopener">data.nasa.gov</a>（Part 1–7）。</li>
+      <li id="ref-1">B. Bole, C. Kulkarni, M. Daigle, “Randomized Battery Usage Data Set”, NASA Prognostics Data Repository, NASA Ames Research Center. <a href="https://www.nasa.gov/intelligent-systems-division/discovery-and-systems-health/pcoe/pcoe-data-set-repository/" target="_blank" rel="noopener">NASA PCoE 資料庫（第 11 項）</a>；下載自 <a href="https://data.nasa.gov/dataset/randomized-battery-usage-1-random-walk" target="_blank" rel="noopener">data.nasa.gov</a>（Part 1–7）。</li>
       <li>B. Bole, C. Kulkarni, M. Daigle, “Adaptation of an Electrochemistry-based Li-Ion Battery Model to Account for Deterioration Observed Under Randomized Use”, Annual Conference of the PHM Society, 2014.</li>
       <li>Geotab, “New Geotab data shows EV battery health remains strong as fast charging use increases”, 2026-01-13. <a href="https://www.geotab.com/press-release/ev-battery-health-degradation-fast-charging-study/" target="_blank" rel="noopener">geotab.com</a></li>
       <li>P. Keil et al., “Calendar Aging of Lithium-Ion Batteries: I. Impact of the Graphite Anode on Capacity Fade”, J. Electrochem. Soc. 163(9) A1872, 2016. <a href="https://doi.org/10.1149/2.0411609jes" target="_blank" rel="noopener">doi:10.1149/2.0411609jes</a></li>
@@ -1039,28 +1113,44 @@ function nearText(n, mode) {
     : "A、B 兩級都建議繼續使用，不需要特別處理。"}`;
   return `接近等級門檻：${base}建議再做一次診斷充電確認。`;
 }
+/* the interval crosses a line that changes where the battery goes (80 % or 60 %; A and B both stay in the car, so the
+   90 % line alone does not count). The simple and recycle views then lead with "re-check first" instead of the
+   grade's advice, and the advanced view tags the grade, so one battery gets the same call on every view */
+function recheckOf(soh, q) { const n = nearInfo(soh, q); return n && n.ts.some((t) => t !== 90) ? n : null; }
+function recheckHTML(n) {
+  const ROUTE = { A: "繼續使用", B: "繼續使用", C: "轉作儲能", D: "材料回收" };
+  const routes = [...new Set(n.gs.map((g) => ROUTE[g]))];
+  return `<span class="rc">待複檢</span>：約 90% 區間 ${fmtSoh(n.lo)}–${fmtSoh(n.hi)}% 跨過 ${n.ts.filter((t) => t !== 90).map((t) => `${t}%`).join("、")} 的門檻，可能是 ${n.gs.join(" 或 ")} 級，去向可能是${routes.join("或")}。建議先到原廠或電池檢測站複檢，再決定去向。`;
+}
 
 const GRADES = {
   A: { lv: "good", name: "健康", verdict: "電池狀況良好，可以正常使用。" },
   B: { lv: "warn", name: "輕度老化", verdict: "電池有輕度老化，仍可正常使用。日常充到 80–90%、不趕時間時用慢充，可以讓它老化得更慢。" },
-  C: { lv: "serious", name: "梯次利用", verdict: "健康度已低於 80%，續航明顯縮短，可以評估轉作儲能（梯次利用）。80% 是參考美國能源部資料的常見分界，不是法定的強制退役線。" },
-  D: { lv: "critical", name: "材料回收", verdict: "電池健康度過低，AI 初步判斷適合材料回收。AI 只是第一道篩選，拆解前請由電池檢測站確認。" },
+  C: { lv: "serious", name: "梯次利用", verdict: "健康度已低於 80%，續航明顯縮短，可以評估轉作儲能（梯次利用）。" },
+  D: { lv: "critical", name: "材料回收", verdict: "電池健康度過低，AI 初步判斷適合材料回收；拆解前請由電池檢測站確認。" },
 };
 const gradeOf = (soh) => (soh >= 90 ? "A" : soh >= 80 ? "B" : soh >= 60 ? "C" : "D");
-/* 55-65 %: a grey zone around the 60 % recycling line (this project's own choice, like the 60 % line). The interval is
-   validated on lab charging only; in a real car the error can be several points, and taking a battery apart cannot be
-   undone, so near 60 % the owner is sent to a test station first instead of straight to recycling */
-const GREY = [55, 65];
-const inGrey = (soh) => { const v = +fmtSoh(soh, 0); return v >= GREY[0] && v < GREY[1]; };   // as shown in whole percent
-function verdictOf(soh) {
+/* grey zone around the 60 % recycling line (a choice of this page, like the 60 % line): the shown whole percent is
+   55-64, or the estimate is below 60 but its interval reaches 58 % or more (q = interval half-width; a widened interval,
+   e.g. a charger that stopped early, pulls a lower estimate in). The interval is validated on lab charging only; in a
+   real car the error can be several points, and taking a battery apart cannot be undone, so near 60 % the owner is sent
+   to a test station first instead of straight to recycling */
+const GREY = [55, 65], GREY_HI = 58;
+const inGrey = (soh, q = 0) => { const v = +fmtSoh(soh, 0); return (v >= GREY[0] && v < GREY[1]) || (soh < 60 && soh + q >= GREY_HI); };
+function verdictOf(soh, q = 0) {
   const g = gradeOf(soh);
-  if (g === "D" && inGrey(soh)) return "健康度落在 55–65% 的灰色地帶，接近 60% 的回收門檻。實車的誤差可能有好幾個百分點，真實值可能在 60% 以上、還能梯次利用；拆解回收無法回頭，所以建議先送電池檢測站確認，再決定梯次利用或材料回收。";
-  if (g === "C" && inGrey(soh)) return `${GRADES.C.verdict}健康度接近 60% 的回收門檻（55–65% 灰色地帶），梯次利用還是回收，請以檢測站的結果決定。`;
+  if (g === "D" && inGrey(soh, q)) return "健康度接近 60% 的回收門檻（灰色地帶）。建議先送電池檢測站確認，再決定梯次利用或材料回收。";
+  if (g === "C" && inGrey(soh, q)) return `${GRADES.C.verdict}健康度接近 60% 的回收門檻，去向請以檢測站的結果決定。`;
   return GRADES[g].verdict;
 }
-/* the "your battery" marker on the route boxes: in the grey zone it is only the AI's first call */
-const routeMark = (soh) => (inGrey(soh) ? "AI 初判，待檢測確認" : "");
+/* the "your battery" marker on the route boxes: in the grey zone, or when the interval crosses 80 % or 60 %, it is
+   only the AI's first call */
+const routeMark = (soh, q = 0) => (inGrey(soh, q) || recheckOf(soh, q) ? "AI 初判，待檢測確認" : "");
 const pill = (g) => `<span class="pill lv-${GRADES[g].lv}"><span class="g">${g}</span>${GRADES[g].name}</span>`;
+/* [n] in the simple view (fixed source strings, not visitor input): a link to reference n, which is listed in the
+   advanced and recycle views only */
+const citeLinks = (s) => s.replace(/\[(\d+)\]/g, (m, n) => `<a class="cite" href="#ref-${n}" data-ref="${n}">[${n}]</a>`);
+document.querySelectorAll("ol.refs > li").forEach((li, i) => { li.id = `ref-${i + 1}`; });
 
 /* ---------------- demo sessions (RW18, never used to train the deployed models) ---------------- */
 const SESS = D.demo.sessions.map((s, idx) => {
@@ -1346,18 +1436,24 @@ function tempStatus(t) {
 }
 function renderSimple() {
   const sc = profile(), cur = current(), soh = cur.pred, g = gradeOf(soh), efc = cur.f.cycle_efc;
-  const q = intervalFor(cur.s.ex.marks, hwFor(soh, false)), near = nearInfo(soh, q);
-  $("s-soh").innerHTML = `${fmtSoh(soh, 0)}<span class="pct">%</span>`;
-  // the interval is labelled "lab conditions" right beside it; s-int-note says how much larger a real-car error can be
-  $("s-soh-sub").innerHTML = `<span class="tag lab">實驗室條件</span>AI 估計，約 90% 預測區間 <span style="white-space:nowrap">${fmtSoh(soh - q)}–${fmtSoh(Math.min(100, soh + q))}%</span>`;
-  if (SIM) $("s-int-x").textContent = `約 ${Math.round(SIM.recipes.deployed.MAE / MET.MAE)} 倍`;
+  const q = intervalFor(cur.s.ex.marks, hwFor(soh, false)), near = nearInfo(soh, q), rc = recheckOf(soh, q);
+  // near a grade line the number keeps one decimal, so 80.3 % is not read as a flat 80 %
+  const sv = fmtSoh(soh, near ? 1 : 0);
+  $("s-soh").innerHTML = `${sv}<span class="pct">%</span>`;
+  // the simple view keeps one short label; why a real car can be off by more (simulated EV error, cycle count learned in
+  // an accelerated-aging lab) is in the advanced view's limitations, one tap away
+  $("s-soh-sub").innerHTML = `<span class="tag lab">實驗室模型估計，非實車檢測</span><button class="linkbtn" data-goto="advanced" data-jump="m-lims">ⓘ 限制</button><br>約 90% 預測區間 <span style="white-space:nowrap">${fmtSoh(soh - q)}–${fmtSoh(Math.min(100, soh + q))}%</span>`;
   $("s-grade").innerHTML = pill(g);
-  $("s-verdict").textContent = verdictOf(soh);
-  $("s-near").hidden = !near;
-  if (near) $("s-near").textContent = nearText(near, "owner");
+  // across 80 % or 60 % the page leads with "re-check first"; across 90 % only (A or B, both stay in the car) the
+  // grade's advice stays and a short note follows
+  if (rc) $("s-verdict").innerHTML = recheckHTML(rc); else $("s-verdict").textContent = verdictOf(soh, q);
+  $("s-near").hidden = !near || !!rc;
+  if (near && !rc) $("s-near").textContent = nearText(near, "owner");
   const pos = (v) => ((Math.max(40, Math.min(100, v)) - 40) / 60) * 100;
-  $("s-hbar").innerHTML = `<div class="hbar" role="img" aria-label="健康度 ${fmtSoh(soh, 0)}%，位於 ${g} 等級">
-    <div class="hbar-marker" style="left:${pos(soh)}%"><span>${fmtSoh(soh, 0)}</span><i></i></div>
+  const lo = soh - q, hi = Math.min(100, soh + q);
+  $("s-hbar").innerHTML = `<div class="hbar" role="img" aria-label="健康度 ${sv}%，位於 ${g} 等級；框線是約 90% 預測區間 ${fmtSoh(lo)}–${fmtSoh(hi)}%">
+    <div class="hbar-int" style="left:${pos(lo)}%;width:${pos(hi) - pos(lo)}%"></div>
+    <div class="hbar-marker" style="left:${pos(soh)}%"><span>${sv}</span><i></i></div>
     <div class="hbar-track"><span style="flex:20;background:var(--critical)"></span><span style="flex:20;background:var(--serious)"></span><span style="flex:10;background:var(--warn)"></span><span style="flex:10;background:var(--good)"></span></div>
     <div class="hbar-scale"><span style="width:33.3%">D 回收 &lt;60</span><span style="width:33.3%">C 梯次 60–80</span><span style="width:16.7%">B 80–90</span><span style="width:16.7%;text-align:right">A ≥90</span></div></div>`;
   const hist = SESS.slice(0, state.idx + 1).map((s) => ({ pred: s.pred }));
@@ -1387,23 +1483,17 @@ function renderSimple() {
   $("s-kwh").textContent = Math.round(kwh / 10) * 10 > 0 ? (Math.round(kwh / 10) * 10).toLocaleString() : "0";
   $("s-efc").textContent = Math.round(efc).toLocaleString();
   // advice from the AI grade sits with the AI result; advice from the made-up vehicle data sits in the demo box
-  const recHTML = (r) => `<div class="rec"><span class="ic lv-${r.lv}">${r.ic}</span><h4>${r.t}</h4><p>${r.d}</p><span class="src">依據：${r.src}</span></div>`;
-  const rl = recs(sc, soh, g), aiRecs = rl.filter((r) => r.ai);
+  const recHTML = (r) => `<div class="rec"><span class="ic lv-${r.lv}">${r.ic}</span><h4>${r.t}</h4><p>${r.d}</p><span class="src">依據：${citeLinks(r.src)}</span></div>`;
+  const rl = recs(sc, soh, g, q), aiRecs = rl.filter((r) => r.ai);
   $("s-recs-ai").innerHTML = aiRecs.map(recHTML).join("");
   $("s-recs-ai-b").hidden = !aiRecs.length;
   $("s-recs").innerHTML = rl.filter((r) => !r.ai).map(recHTML).join("")
     || `<p class="small muted">${g === "D" ? "電池已不適合留在車上，示範資料不再產生保養建議。" : "示範資料沒有需要特別提醒的地方。"}</p>`;
   // (the former 同車齡比較 percentile is gone: it ranked a lab cell aged in ~200 days against an assumed spread of real
-  // cars of a made-up age, so its result came from the assumptions, not from data)
-  const exp = 100 - 2.3 * sc.years;
-  // the demo SOH comes from a lab cell aged in about 200 days; say so next to the number, not only in the advanced view.
-  // Hand-adjusted features are a what-if (the adj-note says so), so this note about the measured cell is hidden then.
-  const s0 = SESS[0], sN = SESS[SESS.length - 1];
-  const days = Math.round((Date.parse(sN.date.slice(0, 10)) - Date.parse(s0.date.slice(0, 10))) / 864e5);
-  $("s-lab").hidden = !!state.adj;
-  $("s-lab").innerHTML = `<b>示範資料提醒</b>：這顆電池在實驗室裡加速老化，約 ${days} 天就從 100% 降到約 ${Math.round(sN.soh_true)}%；車齡和里程是為了示範換算的。實際電動車老化慢得多，平均每年約衰退 2.3% [3]：${sc.years < 1 ? "未滿 1 年" : `車齡 ${sc.years} 年`}約 ${fmt(exp, 0)}%，這裡顯示 ${fmtSoh(soh, 0)}%。`;
+  // cars of a made-up age, so its result came from the assumptions, not from data. The "lab-aged in N days" reminder
+  // moved to the advanced view's 示範車主資料怎麼來的, see renderDemoInfo)
   $("s-route").innerHTML = [["繼續使用", "SOH ≥ 80%", "AB"], ["梯次利用", "60–80% 轉儲能", "C"], ["材料回收", "SOH < 60%", "D"]]
-    .map(([t, d, m]) => `<div class="${m.includes(g) ? "on" : ""}"><b>${t}</b>${d}${m.includes(g) ? `<span>← 你的電池${routeMark(soh) ? `（${routeMark(soh)}）` : ""}</span>` : ""}</div>`).join("");
+    .map(([t, d, m]) => `<div class="${m.includes(g) ? "on" : ""}"><b>${t}</b>${d}${m.includes(g) ? `<span>← 你的電池${routeMark(soh, q) ? `（${routeMark(soh, q)}）` : ""}</span>` : ""}</div>`).join("");
   $("s-route-co2").textContent = co2Line(g, soh, true);
 }
 /* manufacturing footprint 61-106 kg CO2e per kWh (IVL 2019, ref [6]) */
@@ -1417,17 +1507,17 @@ function co2Line(g, soh, short, rep) {
   return `用回收料生產電池級材料，溫室氣體排放比開採、精煉新礦少 58–81% [7]${short ? "（材料生產階段；單一回收廠的研究）" : "；這是單一回收廠（美國 Redwood Materials）的數據，用電來源不同，排放最多可差到五倍 [7]"}。`;
 }
 /* ai: true = follows from the AI grade (shown with the AI result); the rest follow from the made-up demo vehicle data */
-function recs(sc, soh, g) {
+function recs(sc, soh, g, q = 0) {
   const out = [];
-  if (g === "D") out.push(inGrey(soh)
-    ? { ai: true, lv: "critical", ic: "?", t: "先送電池檢測站確認，再決定去向", d: `AI 估計健康度約 ${fmtSoh(soh, 0)}%，落在 55–65% 的灰色地帶。實車的誤差可能有好幾個百分點，真實值可能在 60% 以上、還能梯次利用；拆解回收無法回頭，所以不直接判回收。`, src: "本專題門檻（60% 與 55–65% 灰色地帶為自訂）" }
-    : { ai: true, lv: "critical", ic: "!", t: "送電池檢測站確認後，交材料回收", d: `AI 估計健康度約 ${fmtSoh(soh, 0)}%，低於本系統 60% 的回收門檻。AI 只是第一道篩選，拆解前由檢測站確認。到「回收減碳」看回收流程。`, src: "本專題門檻（60% 為自訂）" });
-  // the 20-hour and 30 % triggers below are this project's own; the study only says habitual, prolonged high charge and heavy fast charging age batteries faster
-  else if (g === "C") out.push({ ai: true, lv: "serious", ic: "!", t: "預約電池檢測，評估轉作儲能", d: `健康度已低於 80%，續航明顯縮短。這個狀態的電池仍很適合做儲能（梯次利用）。${inGrey(soh) ? "這次的估計接近 60% 的回收門檻（55–65% 灰色地帶），去向以檢測結果為準。" : ""}`, src: `DOE AFDC [5]${inGrey(soh) ? "；灰色地帶為本專題自訂" : ""}` });
+  if (g === "D") out.push(inGrey(soh, q)
+    ? { ai: true, lv: "critical", ic: "?", t: "先送電池檢測站確認，再決定去向", d: `AI 估計約 ${fmtSoh(soh, 0)}%，接近 60% 的回收門檻，真實值可能還能梯次利用。拆解回收無法回頭，所以不直接判回收。`, src: "自訂門檻（60% 與灰色地帶）" }
+    : { ai: true, lv: "critical", ic: "!", t: "送電池檢測站確認後，交材料回收", d: `AI 估計約 ${fmtSoh(soh, 0)}%，低於 60% 的回收門檻。到「回收減碳」看回收流程。`, src: "自訂門檻（60%）" });
+  // the 20-hour and 30 % triggers below are this page's own; the study only says habitual, prolonged high charge and heavy fast charging age batteries faster
+  else if (g === "C") out.push({ ai: true, lv: "serious", ic: "!", t: "預約電池檢測，評估轉作儲能", d: `這個狀態的電池仍很適合做儲能（梯次利用）。${inGrey(soh, q) ? "這次的估計接近 60% 的回收門檻，去向以檢測結果為準。" : ""}`, src: `DOE AFDC [5]${inGrey(soh, q) ? "；灰色地帶為自訂" : ""}` });
   // charging-habit care only while the battery stays in the car: not once it is recommended for recycling (grade D)
   const retire = g === "D";
-  if (!retire && sc.limit >= 95 && sc.hsoc >= 20) out.push({ lv: "warn", ic: "80", t: "日常充到 80–90% 就好", d: `你平均充到 ${sc.limit}%，本月有 ${sc.hsoc} 小時停在高電量。長時間停在接近滿電會加速老化，長途前一晚再充滿即可。`, src: "Geotab 2026 [3]、Keil 2016 [4]；20 小時門檻為本專題自訂" });
-  if (!retire && sc.fast >= 0.3) out.push({ lv: "warn", ic: "DC", t: "不趕時間時改用慢充", d: `快充佔你充電次數的 ${Math.round(sc.fast * 100)}%。實車研究發現，大量使用 100 kW 以上快充的車，電池每年衰退最高約 3.0%；主要用慢充或低功率充電的約 1.5%。`, src: "Geotab 2026 [3]；30% 門檻為本專題自訂" });
+  if (!retire && sc.limit >= 95 && sc.hsoc >= 20) out.push({ lv: "warn", ic: "80", t: "日常充到 80–90% 就好", d: `你平均充到 ${sc.limit}%，本月有 ${sc.hsoc} 小時停在高電量。長時間停在接近滿電會加速老化，長途前一晚再充滿即可。`, src: "Geotab 2026 [3]、Keil 2016 [4]；20 小時門檻為自訂" });
+  if (!retire && sc.fast >= 0.3) out.push({ lv: "warn", ic: "DC", t: "不趕時間時改用慢充", d: `快充佔你充電次數的 ${Math.round(sc.fast * 100)}%。實車研究發現，大量使用 100 kW 以上快充的車，電池每年衰退最高約 3.0%；主要用慢充或低功率充電的約 1.5%。`, src: "Geotab 2026 [3]；30% 門檻為自訂" });
   // temperature is about safe charging, so it stays for every grade
   if (sc.temp > 45) out.push({ lv: "warn", ic: "°C", t: "先降溫再充電", d: `電池目前 ${sc.temp}°C，超過一般電芯適合充電的上限 45 °C。夏天盡量停陰涼處，剛跑完高速先別快充；炎熱地區的車輛每年多衰退約 0.4%。`, src: "Samsung SDI 電芯規格 [14]、Geotab 2026 [3]" });
   else if (sc.temp >= 40) out.push({ lv: "warn", ic: "°C", t: "避免在高溫處停車與充電", d: `電池目前 ${sc.temp}°C，接近一般電芯適合充電的上限 45 °C。炎熱地區的車輛每年多衰退約 0.4%，夏天盡量停陰涼處，剛跑完高速先別快充。`, src: "Samsung SDI 電芯規格 [14]、Geotab 2026 [3]" });
@@ -1518,7 +1608,8 @@ function renderAIResult() {
   const int = `${fmtSoh(cur.pred - q)}–${fmtSoh(Math.min(100, cur.pred + q))}%`;
   $("a-sess-date").textContent = `RW18 第 ${s.idx + 1} 次 · ${s.date}`;
   $("a-soh").innerHTML = `${fmtSoh(cur.pred)}<span class="pct">%</span>`;
-  $("a-grade").innerHTML = pill(g);
+  // a short tag only: the long near-threshold note was taken out of this card on 2026-12-10 at the members' request
+  $("a-grade").innerHTML = pill(g) + (recheckOf(cur.pred, q) ? `<span class="tag rc" title="約 90% 區間跨過 80% 或 60% 的門檻，去向可能不同">待複檢</span>` : "");
   $("a-int").textContent = int;
   $("a-true").textContent = cur.adjusted ? "—" : `${fmt(s.soh_true)}%`;
   // the error is the difference of the two numbers as shown (84.9 − 84.2 = +0.7), so it checks out on screen; the
@@ -1549,7 +1640,7 @@ function renderAIResult() {
   $("a-attr-cyc").textContent = cyc ? `循環次數的影響來自實驗室加速老化的資料，實車同樣的循環次數通常更健康（見「使用限制」）。不用循環次數、只看充電曲線和內阻的備用模型，這次估計 ${fmt(predictWith(MC, cur.f))}%${simC && simM
     ? `；但它在模擬的電動車充電資料上誤差更大（平均 ${fmt(simC.MAE, 1)} 對主模型 ${fmt(simM.MAE, 1)}），所以網頁仍以主模型為準` : ""}。` : "";
   // the bar names the demo battery first: it stays on screen while a CSV result further down shows another record
-  $("a-sticky-in").innerHTML = `<span><b style="font:inherit;font-weight:600">示範電池</b> RW18 第 ${s.idx + 1} 次${cur.adjusted ? " · 已手動調整" : ""}</span><span>AI 預測 SOH</span><b class="num">${fmtSoh(cur.pred)}%</b>${pill(g)}<span>約 90% 區間 ${int}</span>`;
+  $("a-sticky-in").innerHTML = `<span><b style="font:inherit;font-weight:600">示範電池</b> RW18 第 ${s.idx + 1} 次${cur.adjusted ? " · 已手動調整" : ""}</span><span>AI 預測 SOH</span><b class="num">${fmtSoh(cur.pred)}%</b>${$("a-grade").innerHTML}<span>約 90% 區間 ${int}</span>`;
   renderRange();
 }
 /* reference = the new battery: the first diagnostic charge that measured the value (the temperature sensor gave no
@@ -1649,6 +1740,24 @@ function renderAdvancedStatic() {
     <thead><tr><th></th>${cm.labels.map((l) => `<th>${l}</th>`).join("")}</tr></thead><tbody>${cm.matrix.map((r, i) => `<tr><th>${cm.labels[i]}</th>${r.map((v) => {
       // shading tops out at 55 % blue so the dark numbers stay readable (at least 8:1) on every cell
       const a = v / mx; return `<td style="background:color-mix(in srgb, var(--s1) ${Math.round(a * 55)}%, var(--surface));color:var(--ink)${a > 0.5 ? ";font-weight:700" : ""}">${v}</td>`; }).join("")}</tr>`).join("")}</tbody>`;
+  // the same predictions as three routes (A and B both stay in the car), and what a "re-check first" rule would do
+  const RI = (i) => (i <= 1 ? 0 : i - 1), R = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+  cm.matrix.forEach((r, i) => r.forEach((v, j) => { R[RI(i)][RI(j)] += v; }));
+  const nAll = cm.matrix.flat().reduce((a, b) => a + b, 0), okR = R[0][0] + R[1][1] + R[2][2];
+  const O = D.oof, rt = (v) => (v >= 80 ? 0 : v >= 60 ? 1 : 2);
+  let nFlag = 0, wrong = 0, caught = 0;
+  O.p.forEach((p, i) => { const flag = !!recheckOf(p, hwFor(p, false)), bad = rt(p) !== rt(O.y[i]); nFlag += flag; wrong += bad; caught += flag && bad; });
+  const nOk = O.p.length - nFlag, missed = wrong - caught;
+  $("a-route").innerHTML = `<b>換成三種去向</b>（A、B 都是繼續使用）：${nAll} 筆中 ${okR} 筆的去向和實測相同，判對率 ${fmt(okR / nAll * 100)}%。去向不同的 ${nAll - okR} 筆裡，${R[0][1] + R[1][0]} 筆在 80% 門檻兩側（繼續使用和梯次利用互換）；${R[1][2] + R[2][1]} 筆在 60% 門檻兩側，其中 ${R[1][2]} 筆實測 C 判成 D（還能儲能的電池會被提早拆解），${R[2][1]} 筆實測 D 判成 C（該回收的電池會被送去儲能檢測）。<br>
+    <b>如果區間跨過 80% 或 60% 就先送複檢</b>：${O.p.length} 筆中有 ${nFlag} 筆（${fmt(nFlag / O.p.length * 100, 0)}%）要複檢，攔下 ${wrong} 筆去向判錯中的 ${caught} 筆；其餘 ${nOk} 筆直接分流，還有 ${missed} 筆判錯（${fmt(missed / nOk * 100)}%）。區間寬度是用同一批誤差定的，所以這個結果偏樂觀；換到實車，誤差更大，要複檢的比例也會更高。`;
+  // each held-out battery's own error: the per-record mean weighs batteries with more records more
+  const PB = Object.entries(MET.per_battery).map(([k, v]) => ({ k, ...v })).sort((a, b) => b.MAE - a.MAE);
+  const ms = PB.map((r) => r.MAE).sort((a, b) => a - b), mMean = ms.reduce((a, b) => a + b, 0) / ms.length;
+  const mMed = ms.length % 2 ? ms[(ms.length - 1) / 2] : (ms[ms.length / 2 - 1] + ms[ms.length / 2]) / 2;
+  const mSd = Math.sqrt(ms.reduce((a, b) => a + (b - mMean) ** 2, 0) / (ms.length - 1));
+  const pbBest = PB[PB.length - 1], pbWorst = PB[0];
+  $("a-pb-note").textContent = `每一列是那顆電池被藏起來、用其他 ${PB.length - 1} 顆訓練時的平均誤差（SOH 百分點）。逐顆平均（每顆電池一樣重）是 ${fmt(mMean, 2)}，上面的逐筆平均（每筆紀錄一樣重）是 ${fmt(MET.MAE, 2)}：紀錄多的電池在逐筆平均裡佔比較大，所以兩者不同。中位數 ${fmt(mMed, 2)}、標準差 ${fmt(mSd, 2)}；最好的是 ${pbBest.k}（${fmt(pbBest.MAE, 2)}），最差的是 ${pbWorst.k}（${fmt(pbWorst.MAE, 2)}，平均${pbWorst.bias < 0 ? "偏低" : "偏高"} ${fmt(Math.abs(pbWorst.bias))} 點）。偏差＝AI 估計減實測的平均，負的表示 AI 估得偏低。`;
+  $("a-pb").innerHTML = `<thead><tr><th>電池</th><th>紀錄數</th><th>平均誤差</th><th>偏差</th></tr></thead><tbody>${PB.map((r) => `<tr><th>${r.k}${r.k === "RW18" ? "（示範）" : ""}</th><td class="num">${r.n}</td><td><span class="pb-bar" aria-hidden="true"><i style="width:${(r.MAE / pbWorst.MAE) * 100}%"></i></span><span class="num">${fmt(r.MAE, 2)}</span></td><td class="num">${fmtSigned(r.bias)}</td></tr>`).join("")}</tbody>`;
   // the deployed method on other public data (benchmark/results, see benchmark/README.md)
   const EXT = { nasa_b0036: ["NASA B0036", "NASA 另一份電池資料（Battery Data Set）的電池，模型沒看過；以 1.5 A 充電，SOH 約從 100% 降到 88%"],
                 nasa_b_series: ["NASA B0005–B0018", "同一份資料的另外 4 顆電池，以 1.5 A 充電（訓練資料是 2 A）"],
@@ -1938,6 +2047,7 @@ function runCSV() {
       ${src ? truthLine(src.s, r.soh, q) : ""}
       <p class="small muted" style="margin-top:6px">上傳的紀錄視為沒看過的電池和使用方式，用較寬的區間（主模型 ${hwText(BANDS.main)}；備用模型 ${hwText(BANDS.curve_only)}，依預測值分 ≥80、60–80、&lt;60% 三段）。</p>
       ${near ? `<p class="near" style="margin-top:6px">${nearText(near, "csv")}</p>` : ""}
+      ${g === "D" && inGrey(r.soh, q) && !(near && near.ts.includes(60)) ? `<p class="near" style="margin-top:6px">接近 60% 的回收門檻（灰色地帶，區間上限 ${fmtSoh(Math.min(100, r.soh + q))}%）：加上實車的誤差，真實值可能在 60% 以上，建議先送電池檢測站確認，再決定梯次利用或材料回收。</p>` : ""}
       <p class="small muted" style="margin-top:6px">${r.curveOnly ? "沒有可用的循環次數，改用不需使用歷史的備用模型（平均誤差 " + fmt(MET.curve_only.MAE, 2) + "）。" : "使用主模型：充電曲線特徵＋內阻＋循環次數。"}</p>
       ${notes.map((w) => `<p class="small" style="margin-top:4px;color:var(--ink-2)">${w}</p>`).join("")}
       ${warns.map((w) => `<p class="err" style="margin-top:4px">${w}</p>`).join("")}
@@ -1959,6 +2069,9 @@ function setView(v, push) {
     $(`tab-${id}`).setAttribute("aria-selected", id === v); $(`tab-${id}`).tabIndex = id === v ? 0 : -1;   // Tab key reaches the open tab only
   }
   $("scenario").hidden = v === "recycle";
+  // the FAQ and the reference list belong to the advanced and recycle views; the simple view stays short (its [n] links
+  // open the list in the advanced view)
+  $("faq").hidden = $("refs").hidden = v === "simple";
   $("wrap").className = "wrap" + (v === "advanced" ? " wide" : v === "recycle" ? " mid" : " simple");
   // one history entry per tab switch, so the browser's back button returns to the previous tab
   if (push && location.hash !== `#${v}`) { try { history.pushState(null, "", `#${v}`); } catch (e) { location.hash = v; } }
@@ -1970,23 +2083,33 @@ function viewFromURL() { const v = location.hash.slice(1) || "simple"; if (v !==
 function render() {
   renderChips();
   if (state.view === "simple") renderSimple();
-  if (state.view === "advanced") renderAdvanced();
+  if (state.view === "advanced") { renderAdvanced(); renderDemoInfo(); }
   if (state.view === "recycle") renderRecycle();
 }
+/* advanced view, 示範車主資料怎麼來的: the lab cell aged far faster than a car (this used to sit under the simple view's
+   trend chart). Hand-adjusted features are a what-if, so the note then speaks of the adjusted estimate */
+function renderDemoInfo() {
+  const sc = profile(), soh = current().pred, s0 = SESS[0], sN = SESS[SESS.length - 1];
+  const days = Math.round((Date.parse(sN.date.slice(0, 10)) - Date.parse(s0.date.slice(0, 10))) / 864e5), exp = 100 - 2.3 * sc.years;
+  $("m-demo-lab").textContent = `RW18 在實驗室裡加速老化，約 ${days} 天就從 100% 降到約 ${Math.round(sN.soh_true)}%，所以示範車的車齡和里程是換算出來的。實際電動車老化慢得多，平均每年約衰退 2.3% [3]：${sc.years < 1 ? "未滿 1 年" : `車齡 ${sc.years} 年`}約 ${fmt(exp, 0)}%，這次的 AI 估計是 ${fmtSoh(soh, 0)}%。`;
+}
 function renderRecycle() {
-  const cur = current(), soh = cur.pred, g = gradeOf(soh);
+  const cur = current(), soh = cur.pred, g = gradeOf(soh), q = intervalFor(cur.s.ex.marks, hwFor(soh, false));
+  const rc = recheckOf(soh, q), sv = fmtSoh(soh, nearInfo(soh, q) ? 1 : 0);
   $("r-grade").innerHTML = pill(g);
-  $("r-verdict").textContent = `目前示範電池 AI 估計 SOH ${fmtSoh(soh, 0)}%：${verdictOf(soh)}`;
+  $("r-verdict").innerHTML = `目前示範電池 AI 估計 SOH ${sv}%：${rc ? recheckHTML(rc) : esc(verdictOf(soh, q))}`;
+  // the AI's route is filled; when the interval crosses 80 % or 60 %, the other possible route gets a dashed frame
+  const maybe = new Set(rc ? rc.gs.map((x) => (x === "B" ? "A" : x)) : []);
   for (const id of ["A", "C", "D"]) {
     const on = (id === "A" && (g === "A" || g === "B")) || id === g;
-    $(`rt-${id}`).setAttribute("class", on ? "box-ai" : "box");
+    $(`rt-${id}`).setAttribute("class", on ? "box-ai" : maybe.has(id) ? "box-maybe" : "box");
   }
   // second-life checklist: what this app can supply, and what needs the carmaker or a test station
-  const r0 = SESS[0].f.dcir10_mohm, r1 = cur.f.dcir10_mohm, q = intervalFor(cur.s.ex.marks, hwFor(soh, false));
+  const r0 = SESS[0].f.dcir10_mohm, r1 = cur.f.dcir10_mohm;
   const rows = [
     [true, "容量健康度（SOH）", `本系統 AI 估計 ${fmtSoh(soh)}%（約 90% 區間 ${fmtSoh(soh - q)}–${fmtSoh(Math.min(100, soh + q))}%，實驗室條件下的驗證；實車需檢測站確認）。`],
     [true, "內阻變化", Number.isFinite(r0) && Number.isFinite(r1)
-      ? `10 秒直流內阻從第 1 次診斷的 ${fmt(r0, 0)} mΩ 變成 ${fmt(r1, 0)} mΩ（${r1 >= r0 ? "+" : "−"}${fmt(Math.abs(r1 / r0 - 1) * 100, 0)}%）。內阻越大，充放電時變成熱的能量越多；本專題資料中，這項內阻和健康度的等級相關係數是 ${rhoText("dcir10_mohm")}（內阻越大，健康度通常越低）。`
+      ? `10 秒直流內阻從第 1 次診斷的 ${fmt(r0, 0)} mΩ 變成 ${fmt(r1, 0)} mΩ（${r1 >= r0 ? "+" : "−"}${fmt(Math.abs(r1 / r0 - 1) * 100, 0)}%）。內阻越大，充放電時變成熱的能量越多；訓練資料中，這項內阻和健康度的等級相關係數是 ${rhoText("dcir10_mohm")}（內阻越大，健康度通常越低）。`
       : "這次診斷沒有內阻量測。"],
     [false, "使用歷史紀錄", "電池過去的使用紀錄可以由原車廠提供，用來判斷電池的健康狀態 [12]。"],
     [false, "模組與電芯逐一評估、分選分級", "整包電池要在檢測站評估到模組、逐一檢查電芯，再依結果分選分級，決定適合的用途 [5][11][12]。"],
@@ -1994,15 +2117,31 @@ function renderRecycle() {
   $("r-check").innerHTML = rows.map(([ok, t, d]) => `<div class="chk"><span class="ic ${ok ? "ok" : "todo"}" aria-hidden="true">${ok ? "✓" : "…"}</span><b>${t}<span class="tag${ok ? " ai" : ""}">${ok ? "本系統可提供" : "需車廠或檢測站"}</span></b><p>${d}</p></div>`).join("");
   // carbon, route by route, for this battery
   const on = g === "B" ? "A" : g;
-  $("r-mine-h").textContent = `這顆示範電池（AI 估計 SOH ${fmtSoh(soh, 0)}%）的三條路`;
+  $("r-mine-h").textContent = `這顆示範電池（AI 估計 SOH ${sv}%）的三條路`;
   $("r-mine").innerHTML = [["A", "繼續使用（A、B 級）"], ["C", "梯次利用（C 級）"], ["D", "材料回收（D 級）"]]
-    .map(([k, t]) => `<div class="${k === on ? "on" : ""}"><b>${t}${k === on ? `　← ${routeMark(soh) || "目前建議"}` : ""}</b><br>${co2Line(k, soh, false, k === "C" && g !== "C")}</div>`).join("");
+    .map(([k, t]) => `<div class="${k === on ? "on" : ""}"><b>${t}${k === on ? `　← ${routeMark(soh, q) || "目前建議"}` : ""}</b><br>${co2Line(k, soh, false, k === "C" && g !== "C")}</div>`).join("");
   const kwh = +$("r-kwh").value; $("r-kwh-v").textContent = kwh; $("r-kwh").setAttribute("aria-valuetext", `${kwh} kWh`);
   $("r-co2").textContent = co2t(kwh);
 }
 function resetAdjust() { state.adj = null; render(); }
 
 document.querySelector(".seg").addEventListener("click", (e) => { const b = e.target.closest("button[data-view]"); if (b) setView(b.dataset.view, true); });
+/* light/dark: the page follows the device until the button beside the tabs is pressed. The choice lasts while this tab
+   stays open (sessionStorage), so a later visit follows the device again; choosing the device's own scheme drops the
+   override, so the page follows the device again from then on. Colours are CSS variables only: nothing to redraw */
+const darkMQ = window.matchMedia("(prefers-color-scheme: dark)");
+function applyTheme(t) {
+  const root = document.documentElement;
+  if ((t !== "light" && t !== "dark") || t === (darkMQ.matches ? "dark" : "light")) delete root.dataset.theme;
+  else root.dataset.theme = t;
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : darkMQ.matches;
+  $("theme-btn").setAttribute("aria-pressed", String(dark));
+  try { if (root.dataset.theme) sessionStorage.setItem("ev-theme", root.dataset.theme); else sessionStorage.removeItem("ev-theme"); }
+  catch (e) { /* storage blocked (e.g. a sandboxed viewer): the choice lasts until the page is reloaded */ }
+}
+applyTheme(document.documentElement.dataset.theme);
+$("theme-btn").addEventListener("click", () => applyTheme($("theme-btn").getAttribute("aria-pressed") === "true" ? "light" : "dark"));
+darkMQ.addEventListener("change", () => applyTheme(document.documentElement.dataset.theme));
 /* arrow keys / Home / End move between the three tabs (the usual keyboard pattern for tabs) */
 document.querySelector(".seg").addEventListener("keydown", (e) => {
   const order = ["simple", "advanced", "recycle"], i = order.indexOf(state.view);
@@ -2016,7 +2155,17 @@ document.addEventListener("click", (e) => {
   const c = e.target.closest("[data-scen]");
   if (c) { const sc = SCEN[c.dataset.scen]; state.idx = sc.idx; state.soc = sc.soc; state.socSet = false; state.adj = null; render(); }
   const go = e.target.closest("[data-goto]");
-  if (go) { setView(go.dataset.goto, true); window.scrollTo(0, 0); }
+  // data-jump: open the advanced view at one element (its folded details opened); a citation [n] opens it at reference n
+  const ci = e.target.closest("a.cite");
+  const jump = go && go.dataset.jump ? $(go.dataset.jump) : ci ? $(`ref-${ci.dataset.ref}`) : null;
+  if (ci) { e.preventDefault(); if (state.view === "simple") setView("advanced", true); }
+  if (go) setView(go.dataset.goto, true);
+  if (jump) {
+    for (let d = jump.closest("details"); d; d = d.parentElement.closest("details")) d.open = true;
+    const top = jump.getBoundingClientRect().top + window.scrollY - ($("a-sticky") && !$("a-sticky").hidden ? 140 : 90);
+    window.scrollTo(0, Math.max(0, top));
+    if (ci) { jump.classList.add("flash"); setTimeout(() => jump.classList.remove("flash"), 1600); }
+  } else if (go) window.scrollTo(0, 0);
   if (e.target.closest("[data-reset]")) resetAdjust();
 });
 $("a-slider").addEventListener("input", (e) => {
